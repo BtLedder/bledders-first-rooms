@@ -4207,7 +4207,7 @@ function Write-Heartbeat {
 # mod.json), its LAN launcher, the helper itself and ffmpeg's downloader. Then the new helper is started
 # and this one stops. Your saves, key binds and settings aren't touched.
 
-$UpdateRepo = ''  # (publish.ps1 writes the GitHub repository in: owner/name)
+$UpdateRepo = 'BtLedder/bledders-first-rooms'  # (publish.ps1 writes the GitHub repository in: owner/name)
 $UpdateDir = Join-Path $T6 'BFR update'
 $UpdateLua = Join-Path $T6 'mods\zm_bfr\ui\t6\bfrupdatedata.lua'
 $UpdateEvery = [TimeSpan]::FromHours(3)
