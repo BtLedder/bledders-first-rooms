@@ -2218,19 +2218,19 @@ end
 -- Each room's defaults (as ch.defaults in BFR.gsc; magic is on and speed Normal unless
 -- set). magicSetting: Power shows for the magic setting (Top Barn). powerLabel: Power shows, with
 -- powerHint. zoneHealth / zoneWalkers / noPower / coop: by zone number (0 = Default). (Since 2026-11-20:
--- walkers are on only in the bigger rooms and zones, as BFR.gsc's defaults.)
+-- walkers are on only in the bigger rooms and zones, as BFR.gsc's defaults; v1.18: on but for the user's list.)
 CoD.BFR.RoomSettings = {
 	shaft = { round = 10, health = 250, walkers = 0 },
 	topbarn = { round = -1, health = 100, walkers = 0, magic = 0, magicSetting = true },
 	corridor = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, power = 0, powerLabel = "POWER", powerHint = "The Double Tap elevator.", zoneHealth = { [1] = 250, [2] = 150 }, noPower = { [1] = true } },
-	candy = { round = -1, health = 100, walkers = 0, zoneWalkers = { [3] = 1 }, zoneHealth = { [1] = 150, [2] = 150 }, coop = { [4] = true } },
+	candy = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [4] = 0 }, zoneHealth = { [1] = 150, [2] = 150 }, coop = { [4] = true } },
 	diner = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
 	garage = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
 	cellblock = { round = -1, health = 100, walkers = 1 },
 	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, zoneHealth = { [2] = 150 } },
-	cdstreet = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 } },
+	cdstreet = { round = -1, health = 100, walkers = 1 },
 	yellowhouse = { round = -1, health = 150, walkers = 0, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", noPower = { [0] = true } },
-	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } }
+	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } }
 }
 
 -- The choices, as BFR.gsc's level.fr_round_options etc.

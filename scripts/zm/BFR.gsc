@@ -378,9 +378,9 @@ init()
         fr_ch_set( ch, "health", level.fr_health );
     }
 
-    // Walkers: always the zone's own default (no setting for them). On (from round 15, as the game) in
-    // Mob - M14 Side, the C-D Street, Church, Corridor, Green House, Diner and Garage defaults, and the
-    // Diner, Garage and Candy Shop Both Sides; off everywhere else (the user, v1.18).
+    // Walkers: always the zone's own default (no setting for them). On (from round 15, as the game)
+    // everywhere but Shaft, Top Barn, Diner Roof, Garage Alley, Candy Shop M14 / Olympia / Double Side,
+    // Corridor and Church M14 / Olympia Side, Green House House Only and Yellow House (the user, v1.18).
     level.fr_walkers_on = fr_zone_default( ch, level.fr_zone, "walkers" );
     fr_ch_set( ch, "walkers", level.fr_walkers_on );
 
@@ -1420,7 +1420,7 @@ fr_register_challenges()
 
     ch = fr_add_challenge( "candy", "Candy Shop", "buried", "Buried", "zm_buried", "processing", "zclassic", "zclassic" );
     ch.defaults["round"] = -1;    // with claymores to buy (they count like grenades): 10 for 1-2 players, 15 for 3-4
-    ch.defaults["walkers"] = 0;   // no walkers (only the bigger rooms and zones have them)
+    ch.defaults["walkers"] = 1;   // walkers in Default and Both Sides, none in M14 / Olympia / Double Side (the user, v1.18)
     ch.defaults["speed"] = 0;
     ch.defaults["health"] = 100;  // no Juggernog: two hits
     ch.defaults["magic"] = 1;     // the game's own perks and Mystery Box (none in the room to reach)
@@ -1439,10 +1439,12 @@ fr_register_challenges()
     ch.zones[1].defaults["health"] = 150;  // Olympia Side: three hits solo (user, 2026-11-22)
     ch.zones[1].coop_health = 100;
     ch.zones[2] = fr_add_zone( "Both Sides", "Both floors and the balcony.", "candy/splits_zone_c.txt", "cs_c_best_" );
-    ch.zones[2].defaults["walkers"] = 1;
+    ch.zones[0].defaults["walkers"] = 0;
+    ch.zones[1].defaults["walkers"] = 0;
     ch.zones[3] = fr_add_zone( "Double Side", "Split co-op, revive through the window.", "candy/splits_zone_d.txt", "cs_d_best_" );
     ch.zones[3].with_default = 1;  // listed with Default, above the other zones
     ch.zones[3].min_players = 2;   // co-op only: greyed out in the menu solo, and no solo records
+    ch.zones[3].defaults["walkers"] = 0;
 
     // Double Side's Player Sides (in the menu): the side each player starts on, by player number (white,
     // blue, yellow, green). 0 = random, 1 = the M14 side, 2 = the Olympia side.
@@ -1530,7 +1532,7 @@ fr_register_challenges()
 
     ch = fr_add_challenge( "cdstreet", "C-D Street", "prison", "Mob of the Dead", "zm_prison", "prison", "zclassic", "zclassic" );
     ch.defaults["round"] = -1;    // with grenades to buy: 10 for 1-2 players, 15 for 3-4
-    ch.defaults["walkers"] = 1;   // walkers on in the bigger rooms and zones (the user, 2026-11-20)
+    ch.defaults["walkers"] = 1;   // walkers in every zone (the user, v1.18)
     ch.defaults["speed"] = 0;
     ch.defaults["health"] = 100;  // no Juggernog: two hits
     ch.defaults["magic"] = 1;     // the game's own perks (the Mystery Box is taken out)
@@ -1543,9 +1545,7 @@ fr_register_challenges()
     ch.zone_off_desc = "C-D Street and the library.";
     ch.zones = [];
     ch.zones[0] = fr_add_zone( "M14 Side", "M14 side - C-D Street.", "cdstreet/splits_zone_a.txt", "cd_a_best_" );
-    ch.zones[0].defaults["walkers"] = 0;
     ch.zones[1] = fr_add_zone( "Olympia Side", "Olympia side - the library.", "cdstreet/splits_zone_b.txt", "cd_b_best_" );
-    ch.zones[1].defaults["walkers"] = 0;
 
     ch = fr_add_challenge( "yellowhouse", "Yellow House", "nuked", "Nuketown", "zm_nuked", "nuked", "zsurvival", "zstandard" );
     ch.defaults["round"] = -1;    // with Double Tap: 10 for 1-2 players, 15 for 3-4 (otherwise 10)
@@ -1594,7 +1594,6 @@ fr_register_challenges()
     ch.zones[0].defaults["walkers"] = 0;
     ch.zones[0].defaults["health"] = 150;  // (House Only: three hits, the user, beta 1.1)
     ch.zones[1] = fr_add_zone( "Driveway", "The driveway and the garage.", "driveway/splits_zone_b.txt", "dw_b_best_" );
-    ch.zones[1].defaults["walkers"] = 0;
 }
 
 // A zone: a smaller section of a challenge, with its own splits and best times.
