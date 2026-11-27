@@ -119,8 +119,13 @@ if ($DryRun) {
 }
 
 # 5. Up to GitHub: the repository (made the first time), then the release with the zip.
-& $gh repo view $full *> $null
-if ($LASTEXITCODE -ne 0) {
+# (Not there yet the first time: gh says so on its error output, which Windows PowerShell would turn into a
+# stopping error under 'Stop'. Asked with errors allowed, and only its exit code looked at.)
+$ErrorActionPreference = 'Continue'
+& $gh repo view $full 2>&1 | Out-Null
+$exists = $LASTEXITCODE -eq 0
+$ErrorActionPreference = 'Stop'
+if (-not $exists) {
     & $gh repo create $full --public --description "Bledder's First Rooms: a Plutonium BO2 Zombies mod" --source $git --remote origin --push | Out-Host
 } else {
     if (-not (& git -C $git remote)) { & git -C $git remote add origin "https://github.com/$full.git" }
