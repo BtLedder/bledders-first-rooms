@@ -78,7 +78,7 @@
                 solo (No 22 with 2 players, No 20 with 3 or 4).
       Top Barn: 100 health, power-ups on (beta 1.1), magic off (no perk machines, no Mystery Box; the solo Quick Revive is
                 still given),
-                walkers from round 15, players can't leave the second floor (zombies still
+                no walkers (v1.18), players can't leave the second floor (zombies still
                 come up the stairs).
       Corridor: 100 health (M14 Side: Juggernog), M14 wall-buy, no walkers, power
                 off. The perk elevator by the hallway carries Double Tap. Power off: shut at the
@@ -203,7 +203,7 @@ init()
 {
     fr_register_challenges();
     precacheshader( "white" );
-    level.fr_version = "BETA v1.17";  // the menu's corner label, and sent with each run
+    level.fr_version = "BETA v1.18";  // the menu's corner label, and sent with each run
 
     if ( isdefined( level.fr_mapkey ) && level.fr_mapkey == "prison" )
         level thread fr_mob_bad_ending();
@@ -379,8 +379,8 @@ init()
     }
 
     // Walkers: always the zone's own default (no setting for them). On (from round 15, as the game) in
-    // Top Barn, Mob - M14 Side, the C-D Street, Church, Corridor and Green House defaults, and the Diner,
-    // Garage and Candy Shop Both Sides; off everywhere else (the user, v1.17).
+    // Mob - M14 Side, the C-D Street, Church, Corridor, Green House, Diner and Garage defaults, and the
+    // Diner, Garage and Candy Shop Both Sides; off everywhere else (the user, v1.18).
     level.fr_walkers_on = fr_zone_default( ch, level.fr_zone, "walkers" );
     fr_ch_set( ch, "walkers", level.fr_walkers_on );
 
@@ -1384,7 +1384,7 @@ fr_register_challenges()
     ch = fr_add_challenge( "topbarn", "Top Barn", "farm", "Farm", "zm_transit", "farm", "zsurvival", "zstandard" );
     ch.defaults["round"] = -1;    // 10 for 1-2 players, 15 for 3-4
     ch.dt_with_magic = 1;         // magic on brings the Double Tap machine
-    ch.defaults["walkers"] = 1;   // walkers from round 15 (the user, v1.17)
+    ch.defaults["walkers"] = 0;   // no walkers (the user, v1.18)
     ch.defaults["speed"] = 0;
     ch.defaults["health"] = 100;
     ch.defaults["magic"] = 0;     // no perk machines (so no Double Tap), no Mystery Box
@@ -1462,7 +1462,7 @@ fr_register_challenges()
     ch.defaults["power"] = 0;
     ch.power_setting = 1;         // Power shows in the menu
     ch.power_desc = "Double Tap where Speed Cola was.";
-    ch.defaults["walkers"] = 0;   // no walkers (only the bigger rooms and zones have them)
+    ch.defaults["walkers"] = 1;   // walkers in Default and Both Sides, none on the Roof (the user, v1.18)
     ch.defaults["speed"] = 0;
     ch.defaults["health"] = 100;  // no Juggernog: two hits
     ch.defaults["magic"] = 1;     // the game's own perks and Mystery Box (none in the Diner to use)
@@ -1479,6 +1479,7 @@ fr_register_challenges()
     ch.zones = [];
     ch.zones[0] = fr_add_zone( "Roof", "The roof, with the M14.", "diner/splits_zone_b.txt", "dn_b_best_" );
     ch.zones[0].no_power = 1;     // Double Tap is downstairs: no Power setting
+    ch.zones[0].defaults["walkers"] = 0;
     ch.zones[1] = fr_add_zone( "Both Sides", "Downstairs and the roof.", "diner/barriers_both.txt", "dn2_best_" );  // (fresh with four barriers: was splits.txt)
     ch.zones[1].defaults["walkers"] = 1;
 
@@ -1490,7 +1491,7 @@ fr_register_challenges()
     ch.power_label = "Magic";     // here it's perks and the box: the Double Tap machine and the Mystery Box
     ch.power_desc = "Double Tap and the Mystery Box.";
     ch.box_with_power = 1;        // its Magic (power) setting brings the Mystery Box to the garage (start points)
-    ch.defaults["walkers"] = 0;   // no walkers (only the bigger rooms and zones have them)
+    ch.defaults["walkers"] = 1;   // walkers in Default and Both Sides, none in the Alley (the user, v1.18)
     ch.defaults["speed"] = 0;
     ch.defaults["health"] = 100;  // no Juggernog: two hits
     ch.defaults["magic"] = 1;     // the game's own perks (the Mystery Box is taken out)
@@ -1507,6 +1508,7 @@ fr_register_challenges()
     ch.zones = [];
     ch.zone_off_name = "Default";
     ch.zones[0] = fr_add_zone( "Alley", "The alley side, with the Olympia.", "garage/splits_zone_b.txt", "gr_b_best_" );
+    ch.zones[0].defaults["walkers"] = 0;
     ch.zones[1] = fr_add_zone( "Both Sides", "The whole garage and alley.", "garage/splits.txt", "gr_best_" );
     ch.zones[1].defaults["walkers"] = 1;
     ch.zones[0].defaults["health"] = 150;  // Alley: 150 solo by default (user, 2026-11-21; was 250, Juggernog)
@@ -8003,10 +8005,11 @@ fr_menu_buttons()
     //   back:     right click, Melee, or O (Stance)
     //   restart:  Use (F, Square / X), the host only
     b = [];
-    // (The extra Use button, bfr_use_button, sends +activate, not Square's +usereload: in here it's left.)
-    b["restart"] = self usebuttonpressed() && !is_true( self.fr_act );
     // (Fire and Aim are the triggers on a controller, the mouse's buttons on a keyboard.)
     pad = self gamepadusedlast();
+    // (On a controller the extra Use button, bfr_use_button, sends +activate, not Square's +usereload: in
+    // here it's left. Not on a keyboard: F is +activate there, and it's Restart.)
+    b["restart"] = self usebuttonpressed() && !( pad && is_true( self.fr_act ) );
     b["up"] = self actionslotonebuttonpressed() || ( pad && self adsbuttonpressed() ) || self fr_menu_key( "+forward" );
     b["down"] = self actionslottwobuttonpressed() || ( pad && self attackbuttonpressed() ) || self fr_menu_key( "+back" );
 

@@ -1,4 +1,4 @@
-Bledder's First Rooms - BETA v1.17 (EARLY ACCESS)
+Bledder's First Rooms - BETA v1.18 (EARLY ACCESS)
 
 
 --->> EASY INSTALL <<---

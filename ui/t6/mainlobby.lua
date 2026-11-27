@@ -2221,11 +2221,11 @@ end
 -- walkers are on only in the bigger rooms and zones, as BFR.gsc's defaults.)
 CoD.BFR.RoomSettings = {
 	shaft = { round = 10, health = 250, walkers = 0 },
-	topbarn = { round = -1, health = 100, walkers = 1, magic = 0, magicSetting = true },
+	topbarn = { round = -1, health = 100, walkers = 0, magic = 0, magicSetting = true },
 	corridor = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, power = 0, powerLabel = "POWER", powerHint = "The Double Tap elevator.", zoneHealth = { [1] = 250, [2] = 150 }, noPower = { [1] = true } },
 	candy = { round = -1, health = 100, walkers = 0, zoneWalkers = { [3] = 1 }, zoneHealth = { [1] = 150, [2] = 150 }, coop = { [4] = true } },
-	diner = { round = -1, health = 100, walkers = 0, zoneWalkers = { [2] = 1 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
-	garage = { round = -1, health = 100, walkers = 0, zoneWalkers = { [2] = 1 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
+	diner = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
+	garage = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
 	cellblock = { round = -1, health = 100, walkers = 1 },
 	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, zoneHealth = { [2] = 150 } },
 	cdstreet = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 } },
@@ -3249,7 +3249,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.17"
+CoD.BFR.Version = "BETA v1.18"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()
