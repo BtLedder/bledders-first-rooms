@@ -4465,6 +4465,28 @@ function Apply-Update {
         return
     }
 
+    # (Only if it's newer than what's in: a newer version may have been installed by hand since it was
+    # downloaded. Then the download just goes.)
+    $newVersion = ''
+
+    try {
+        $newVersion = "$((Get-Content -LiteralPath (Join-Path $mod.Directory.FullName 'mod.json') -Raw | ConvertFrom-Json).version)"
+    } catch {
+    }
+
+    if ($newVersion -and -not (Test-NewerVersion $newVersion (Get-ModVersion))) {
+        Write-Log "update: $newVersion isn't newer than the $(Get-ModVersion) that's in: not put in"
+        Remove-Item -LiteralPath $UpdateDir -Recurse -Force -ErrorAction SilentlyContinue
+        $script:Update.state = 'uptodate'
+        Write-UpdateLua
+
+        if ($script:RelaunchAt -ne [DateTime]::MinValue) {
+            Start-GameAgain
+        }
+
+        return
+    }
+
     $files = $mod.Directory.Parent.FullName  # ("BFR files")
     $modDir = Join-Path $T6 'mods\zm_bfr'
 

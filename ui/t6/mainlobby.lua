@@ -1365,9 +1365,8 @@ LUI.createMenu.BFRUpdates = function ( controller )
 	return popup
 end
 
--- BFR TV's NEW tag, just left of its name: on while Community has a clip or montage someone else posted
--- since you last opened BFR TV (bfr_tv_seen, kept in the mod's settings: the newest post time seen then).
--- The helper's list is read again every few seconds, so a post shows up while the menu's open.
+-- What's new on BFR TV's COMMUNITY (bfrclips.lua: CoD.BFR.TvLook): the newest post by someone else, and
+-- the newest seen there (bfr_tv_seen, kept in the mod's settings).
 CoD.BFR.TvNewest = function ()
 	local data = CoD.BFR.lastClips or {}
 	local list = data.everyone or {}
@@ -1387,48 +1386,6 @@ end
 
 CoD.BFR.TvSeen = function ()
 	return tonumber( UIExpression.DvarString( nil, "bfr_tv_seen" ) or "" ) or 0
-end
-
-CoD.BFR.AddTvNew = function ( button )
-	local height = CoD.CoD9Button.TextHeight or CoD.textSize.Condensed
-	local boxH = math.floor( height * 0.62 )
-	local boxW = boxH * 2 + 8
-	local tag = LUI.UIElement.new()
-	tag:setLeftRight( true, false, -boxW - 10, -10 )
-	tag:setTopBottom( false, false, -boxH / 2, boxH / 2 )
-	local box = LUI.UIImage.new()
-	box:setLeftRight( true, true, 0, 0 )
-	box:setTopBottom( true, true, 0, 0 )
-	box:setImage( RegisterMaterial( "bfr_play_box" ) )
-	box:setRGB( CoD.BOIIOrange.r, CoD.BOIIOrange.g, CoD.BOIIOrange.b )
-	tag:addElement( box )
-	local words = LUI.UIText.new()
-	words:setLeftRight( true, true, 0, 0 )
-	words:setTopBottom( false, false, -CoD.textSize.ExtraSmall / 2, CoD.textSize.ExtraSmall / 2 )
-	words:setFont( CoD.fonts.ExtraSmall )
-	words:setAlignment( LUI.Alignment.Center )
-	words:setRGB( 0.08, 0.08, 0.08 )
-	words:setText( "NEW" )
-	tag:addElement( words )
-	button:addElement( tag )
-	local show = function ()
-		if CoD.BFR.TvSeen() < CoD.BFR.TvNewest() then
-			tag:setAlpha( 1 )
-		else
-			tag:setAlpha( 0 )
-		end
-	end
-	tag:registerEventHandler( "bfr_tv_new", function ( self, event )
-		if CoD.BFR.LoadClips ~= nil then
-			pcall( CoD.BFR.LoadClips )
-		end
-		show()
-	end )
-	tag:addElement( LUI.UITimer.new( 5000, "bfr_tv_new", false ) )
-	if CoD.BFR.LoadClips ~= nil then
-		pcall( CoD.BFR.LoadClips )
-	end
-	show()
 end
 
 -- BFR TV's play box, just after its name: white with a dark triangle, orange with a white one when the

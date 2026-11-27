@@ -401,7 +401,7 @@ LUI.createMenu.BFRClips = function ( controller )
 	if testRender ~= "" then
 		Engine.SetDvar( "bfr_test_render", "" )
 		menu:registerEventHandler( "bfr_test_render_now", function ( self, event )
-			local id, fps, format = string.match( testRender, "^([^,]+),(%d+),(%a+)$" )
+			local id, fps, format = string.match( testRender, "^([^,]+),(%d+),(%w+)$" )
 			local list = CoD.BFR.ClipList( 1, true )
 			for n = 1, #list, 1 do
 				if list[n].id == id then
@@ -638,8 +638,23 @@ CoD.BFR.DrawClips = function ( menu )
 		page:addElement( spot )
 	end
 	-- CLIPS / MONTAGES, right of the tabs: the one showing in white with an orange line.
-	local kinds = { { "CLIPS", "clips", 90 }, { "MONTAGES", "montages", 140 } }
+	-- (On COMMUNITY, a steady NEW just after the other one's name when it has posts new to you: a new
+	-- montage while you're on CLIPS. newLeft: where, past the name.)
+	local kinds = { { "CLIPS", "clips", 90, 70 }, { "MONTAGES", "montages", 140, 115 } }
 	local kindLeft = 2 * (tabWidth + 20) + 10
+	local newOf = {}
+	if tab == 2 then
+		local all = CoD.BFR.ClipList( 2, true )
+		for n = 1, #all, 1 do
+			if CoD.BFR.TvIsNew( all[n] ) then
+				if all[n].montage == true then
+					newOf.montages = true
+				else
+					newOf.clips = true
+				end
+			end
+		end
+	end
 	for k = 1, 2, 1 do
 		local on = kinds[k][2] == (CoD.BFR.clipKind or "clips")
 		local colour = CoD.BFR.Grey
@@ -647,6 +662,9 @@ CoD.BFR.DrawClips = function ( menu )
 			colour = nil
 		end
 		local w = kinds[k][3]
+		if not on and newOf[kinds[k][2]] then
+			text( page, "NEW", kindLeft + kinds[k][4], kindLeft + kinds[k][4] + 40, top + 4 + (normal - small) / 2, CoD.fonts.ExtraSmall, small, CoD.BOIIOrange )
+		end
 		text( page, kinds[k][1], kindLeft, kindLeft + w, top + 4, CoD.fonts.Default, normal, colour, centre )
 		if on then
 			local line = LUI.UIImage.new()

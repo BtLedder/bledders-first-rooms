@@ -45,6 +45,9 @@ rem (a custom outfit you put there stays).
 powershell -NoProfile -Command "$m = Join-Path $env:T6 'mods\zm_bfr\bfr_char_images'; if (Test-Path $m) { Get-ChildItem -LiteralPath $m -Filter '*.iwi' | ForEach-Object { $p = Join-Path (Join-Path $env:T6 'images') $_.Name; if ((Test-Path -LiteralPath $p) -and (Get-FileHash -LiteralPath $p).Hash -eq (Get-FileHash -LiteralPath $_.FullName).Hash) { Remove-Item -LiteralPath $p -Force } } }" >nul 2>&1
 if exist "%MOD%\bfr_char_images\" rmdir /s /q "%MOD%\bfr_char_images"
 
+rem An update downloaded in the game that hadn't gone in yet.
+if exist "%T6%\BFR update\" rmdir /s /q "%T6%\BFR update"
+
 rem ffmpeg, if BFR downloaded it (your clips and videos in "BFR clips" stay).
 if exist "%T6%\BFR clips\ffmpeg.exe" del "%T6%\BFR clips\ffmpeg.exe"
 if exist "%T6%\BFR clips\ffmpeg download.part" del "%T6%\BFR clips\ffmpeg download.part"

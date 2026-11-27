@@ -48,6 +48,8 @@ if exist "%SRC%zm_bfr\bfr_char_images\" (
 )
 rem (The LAN shortcut's launcher: it finds your name by itself, see below.)
 copy /Y "%SRC%bfr_lan.ps1" "%MOD%\" >nul || goto :copyfail
+rem An update downloaded in the game that hasn't gone in yet: this install takes its place.
+if exist "%T6%\BFR update\" rmdir /s /q "%T6%\BFR update"
 
 rem The key binds file (which button opens the BFR menu): only if there isn't one, so your own changes
 rem stay when you install a new version.
@@ -189,6 +191,7 @@ echo    World records helper ................. %RECORDS%
 echo    BFR Leaderboards shortcut ............ %PAGE%
 echo    BFR Zombies (LAN) shortcut ........... %LAN%
 echo    Key binds file ....................... %KEYS%
+echo    CIA / CDC outfit textures ............ %OUTFITS%
 echo    Clip videos .......................... %VIDEO%
 echo    Discord pings ........................ %PINGS%
 if defined BLOCKED goto :blocked
