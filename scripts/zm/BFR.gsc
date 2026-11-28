@@ -203,7 +203,7 @@ init()
 {
     fr_register_challenges();
     precacheshader( "white" );
-    level.fr_version = "BETA v1.18";  // the menu's corner label, and sent with each run
+    level.fr_version = "BETA v1.19";  // the menu's corner label, and sent with each run
 
     if ( isdefined( level.fr_mapkey ) && level.fr_mapkey == "prison" )
         level thread fr_mob_bad_ending();
@@ -22534,7 +22534,9 @@ gr_window_reach_attack( bar, spot )
             continue;
 
         // The hit: a player still near the zombie and near the barricade's inside (as the game checks:
-        // 51 from where you rebuild, which is everywhere you can rebuild from).
+        // 51 from where you rebuild, which is everywhere you can rebuild from). One player per swing,
+        // the first in reach, as the game's windows do (it hit everyone at the window in co-op before;
+        // the user, 2026-11-27).
         spot_in = bar.stub.origin;
         reach = 51;
 
@@ -22546,7 +22548,10 @@ gr_window_reach_attack( bar, spot )
                 continue;
 
             if ( distance2d( p.origin, self.origin ) < range && abs( p.origin[2] - self.origin[2] ) < 90 && distance2d( p.origin, spot_in ) < reach && abs( p.origin[2] - spot_in[2] ) < 51 )
+            {
                 p dodamage( self.meleedamage, self.origin, self, self, "none", "MOD_MELEE" );
+                break;
+            }
         }
     }
 

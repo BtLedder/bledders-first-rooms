@@ -24,7 +24,10 @@ main()
     if ( getdvar( "mapname" ) == "zm_buried" )
         level.ch_semtex_fx = loadfx( "maps/zombie/fx_zmb_wall_buy_semtex" );
 
-    ch_char_setup();
+    // (v1.19: the CIA / CDC switch is off, the code kept below. Players felt zombies were more
+    // aggressive after switching (the user, 2026-11-27). Without ch_char_setup nothing here runs: no
+    // Graphics > Character row, no models precached, no player dressed. To bring it back, call it again.)
+    // ch_char_setup();
 }
 
 // ------------------------------------------------------------------

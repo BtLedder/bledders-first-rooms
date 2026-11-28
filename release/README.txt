@@ -1,4 +1,4 @@
-Bledder's First Rooms - BETA v1.18 (EARLY ACCESS)
+Bledder's First Rooms - BETA v1.19 (EARLY ACCESS)
 
 
 --->> EASY INSTALL <<---
@@ -112,7 +112,7 @@ A run has to get past the round it started on to count: past round 10, or past r
 
 To see every world record, double-click "BFR Leaderboards" in this folder (Install.bat puts it on your desktop too). It opens the records page in your browser.
 In a game, the scoreboard (Tab) shows the room's world records under it (kept up to date by the records helper).
-In the main menu, Leaderboards has every map's records, and a PLAYERS tab after the maps: the top 5 players by world records held, with how many are 1P, 2P, 3P and 4P records and each one's highest round, then the highest round of all. X / Square (P on the keyboard, or a click) shows ALL or one player count. A co-op record counts for each of its players.
+In the main menu, Leaderboards has every map's records, and a PLAYERS tab after the maps: the top 10 players by world records held, with how many are 1P, 2P, 3P and 4P records and each one's highest round, then the highest round of all. X / Square (P on the keyboard, or a click) shows ALL or one player count. A co-op record counts for each of its players.
 Pick any record for its RECORD INFO: the TOP 5 runs for that room, zone and player count (each team's best run, so one player can't fill the list), your own run lit up, or where you are if you're not in the top 5, and WATCH when the record has a film.
 Or copy and paste this link into your browser (it works on your phone too):
 
@@ -228,7 +228,9 @@ They're part of the mod, so they only change the game while the mod is loaded:
 
 
 CHARACTER
-In a game, Graphics > Character picks your own player model on every map: CIA (the suit) or CDC (the
+Switched off in v1.19: Graphics > Character isn't in the menu, and everyone plays as the map's own
+characters. (Players felt zombies hit harder after switching outfits, so it's off while we look into it.)
+When it comes back: in a game, Graphics > Character picks your own player model on every map: CIA (the suit) or CDC (the
 hazmat suit), arms and all. Default is the map's own (Nuketown and the Farm: players 1 and 3 CIA, 2 and 4
 CDC; the other maps: their four characters). The models come with the mod.
 Custom outfits: your own CIA / CDC textures in storage\t6\images still show, on every map. BFR only puts

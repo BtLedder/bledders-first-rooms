@@ -4433,9 +4433,30 @@ function Start-GameAgain {
 
     try {
         if ($r) {
-            Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $r.line; CurrentDirectory = $r.dir } | Out-Null
-            Write-Log 'update: game started again'
-            return
+            $lan = $r.line -match '(^|\s)-lan(\s|$)'
+            $res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $r.line; CurrentDirectory = $r.dir }
+            Write-Log "update: game started again (lan $lan, result $($res.ReturnValue))"
+
+            # (v1.19: is it really running? A player's game didn't come back after RESTART NOW: started from
+            # Plutonium's launcher signed in online, the game can close again straight away without the
+            # launcher. Looked for at 8 s and again at 16 s; if it's gone, Plutonium's launcher is opened so
+            # Play is one click.)
+            $up = $false
+
+            if ($res -and $res.ReturnValue -eq 0) {
+                Start-Sleep -Seconds 8
+
+                if (Get-Process -Name 'plutonium-bootstrapper-win32', 't6zm*' -ErrorAction SilentlyContinue) {
+                    Start-Sleep -Seconds 8
+                    $up = [bool](Get-Process -Name 'plutonium-bootstrapper-win32', 't6zm*' -ErrorAction SilentlyContinue)
+                }
+            }
+
+            if ($up) {
+                return
+            }
+
+            Write-Log 'update: the game didn''t stay open after starting again: opening Plutonium''s launcher instead'
         }
 
         $launcher = Join-Path $env:LOCALAPPDATA 'Plutonium\bin\plutonium-launcher-win32.exe'

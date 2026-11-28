@@ -821,6 +821,17 @@ LUI.createMenu.MainLobby = function ( f40_arg0 )
 			end )
 			f40_local1:addElement( LUI.UITimer.new( 1500, "bfr_test_clips_now", true ) )
 		end
+		-- Test hook (unattended checks): +set bfr_test_board <n> opens the Leaderboards on tab n (the maps,
+		-- then PLAYERS).
+		local testBoard = UIExpression.DvarString( nil, "bfr_test_board" )
+		if testBoard ~= "" then
+			Engine.SetDvar( "bfr_test_board", "" )
+			CoD.BFR.boardMap = tonumber( testBoard ) or 1
+			f40_local1:registerEventHandler( "bfr_test_board_now", function ( menu, event )
+				CoD.BFR.OpenRecords( menu, { controller = f40_arg0 } )
+			end )
+			f40_local1:addElement( LUI.UITimer.new( 1500, "bfr_test_board_now", true ) )
+		end
 		f40_local1:registerEventHandler( "bfr_open_my_records", CoD.BFR.OpenMyRecords )
 		f40_local1:registerEventHandler( "bfr_unload_mod", function ( menu, event )
 			Engine.Exec( event.controller, "loadmod \"\"" )
@@ -3249,7 +3260,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.18"
+CoD.BFR.Version = "BETA v1.19"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()
@@ -4492,9 +4503,10 @@ CoD.BFR.RecordWhere = function ( rec )
 	return (rec.room or "") .. ", " .. (rec.zone or "") .. ", " .. rec.players .. "P"
 end
 
--- The Players tab: the top 5 by world records held (ALL or one player count: X / Square, P or a click),
+-- The Players tab: the top 10 by world records held (ALL or one player count: X / Square, P or a click),
 -- each with their records by player count and their highest round, then the highest round of all.
-CoD.BFR.TopShown = 5
+-- (v1.19: 10, not 5 (the user). One line a row so ten fit: the highest round and where, side by side.)
+CoD.BFR.TopShown = 10
 CoD.BFR.ShowTopPlayers = function ( menu, page, top )
 	local g = CoD.BFR.Grid
 	local width = g.width
@@ -4513,10 +4525,10 @@ CoD.BFR.ShowTopPlayers = function ( menu, page, top )
 
 	-- Columns: rank, player, records, 1P-4P, highest round.
 	local rankL, rankR = g.labelLeft, 70
-	local nameL, nameR = 80, 420
-	local countL, countR = 420, 560
-	local pL = { 560, 650, 740, 830, 920 }
-	local bestL, bestR = 920, edge
+	local nameL, nameR = 80, 360
+	local countL, countR = 360, 480
+	local pL = { 480, 560, 640, 720, 800 }
+	local bestL, bestR = 800, edge
 	text( page, "#", rankL, rankR, top, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, centre )
 	text( page, "PLAYER", nameL, nameR, top, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey )
 	text( page, "RECORDS", countL, countR, top, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, centre )
@@ -4530,7 +4542,7 @@ CoD.BFR.ShowTopPlayers = function ( menu, page, top )
 	text( page, "HIGHEST ROUND", bestL, bestR, top, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, centre )
 	top = top + small + 6
 
-	local rowHeight = normal + small + 10
+	local rowHeight = normal + 8
 	local shown = math.min( #ranked, CoD.BFR.TopShown )
 	if shown == 0 then
 		text( page, "No records yet.", 0, width, top + 20, CoD.fonts.Default, normal, CoD.BFR.Grey, centre )
@@ -4578,14 +4590,14 @@ CoD.BFR.ShowTopPlayers = function ( menu, page, top )
 			end
 			text( page, words, pL[p], pL[p + 1], mid, CoD.fonts.Default, normal, colour, centre )
 		end
-		text( page, "Round " .. who.best.round, bestL, bestR, top + 4, CoD.fonts.Default, normal, nil, centre )
-		fit( page, CoD.BFR.RecordWhere( who.best ), bestL, bestR, top + 4 + normal, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, centre )
+		text( page, "Round " .. who.best.round, bestL, bestL + 120, mid, CoD.fonts.Default, normal, nil, centre )
+		fit( page, CoD.BFR.RecordWhere( who.best ), bestL + 120, bestR, mid + math.floor( (normal - small) / 2 ), CoD.fonts.ExtraSmall, small, CoD.BFR.Grey )
 		top = top + rowHeight
 	end
 
 	-- The highest round of all (in the player count picked), and who set it.
 	if highest ~= nil then
-		top = top + 14
+		top = top + 6
 		local tall = normal + small + 16
 		local bar = LUI.UIImage.new()
 		bar:setLeftRight( true, false, 0, width )
