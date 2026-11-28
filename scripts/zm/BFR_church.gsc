@@ -26,7 +26,9 @@ main()
 
     // (v1.19: the CIA / CDC switch is off, the code kept below. Players felt zombies were more
     // aggressive after switching (the user, 2026-11-27). Without ch_char_setup nothing here runs: no
-    // Graphics > Character row, no models precached, no player dressed. To bring it back, call it again.)
+    // Graphics > Character row, no models precached, no player dressed. After v1.19 the models and
+    // textures are out of the build too: to bring it back, put chars\chars.zone.txt's lines back in
+    // mod.zone, ship chars\images again (bfr_char_images) and call it again.)
     // ch_char_setup();
 }
 
@@ -180,6 +182,20 @@ ch_register()
     ch.zones[1].defaults["walkers"] = 0;
     ch.zones[1].defaults["health"] = 150;  // three hits in solo (the user, 2026-11-21; was 250 Juggernog)
     ch.zones[1].coop_health = 100;         // solo only: none in co-op
+
+    // Double Side (the user, v1.191, like the Candy Shop's): the M14 Side and the Olympia Side at once,
+    // split co-op: 2 and 2, 2 and 1 or 1 and 1, never all on one side; the host picks who goes where
+    // (Player Sides). Half the zombies come in on each side. Perma Quick Revive for everyone, no Jug,
+    // revives through the middle fence (the railing). Co-op only.
+    ch.zones[2] = scripts\zm\bfr::fr_add_zone( "Double Side", "Split co-op, revive through the fence.", "church/splits_zone_c.txt", "ch_c_best_" );
+    ch.zones[2].with_default = 1;  // listed with Default, above the other zones
+    ch.zones[2].min_players = 2;   // co-op only: greyed out in the menu solo, and no solo records
+    ch.zones[2].defaults["walkers"] = 0;
+
+    // (Player Sides: the side each player number starts on. 0 = random, 1 = the M14 side, 2 = the
+    // Olympia side.)
+    for ( i = 0; i < 4; i++ )
+        ch.defaults["side" + i] = 0;
 }
 
 ch_init()
@@ -207,6 +223,11 @@ ch_init()
 
     if ( level.fr_zone == 2 )
         spawns = south;
+
+    // (Double Side: slots 0 and 1 are the M14 side's, 2 and 3 the Olympia side's, as BFR's
+    // cs_double_side_order has them.)
+    if ( level.fr_zone == 3 )
+        spawns = array( north[0], north[1], south[0], south[1] );
 
     level.pc_spawn_origins = [];
     level.pc_spawn_yaws    = [];
@@ -262,6 +283,11 @@ ch_init()
 
         if ( level.fr_zone == 2 )
             level.dw_no_vault_out = 1;
+
+        // (Double Side: players on both halves, so zombies vault it either way, but only for someone
+        // over on the other half: v1.191.)
+        if ( level.fr_zone == 3 )
+            level.dw_both_ways = 1;
 
         // And on across the pews either side, players only (the user jumped over them, 2026-11-21): west
         // to the church wall (measured with a trace along the railing's line: (1297, 1990)) and east to
@@ -396,6 +422,22 @@ ch_init()
     }
 
     level.fr_has_grenades = isdefined( level.cs_nade_origin );
+
+    // Double Side: the Candy Shop's split co-op (BFR's cs_double_side_order puts each player on their
+    // side, cs_double_side_revives lets you revive through the middle fence), perma Quick Revive for
+    // everyone, and half the zombies on each side (ch_ds_side_watch).
+    if ( level.fr_zone == 3 )
+    {
+        level.cs_double_side = 1;
+        level.fr_side_names = array( "Random", "M14 Side", "Olympia Side" );
+        level.fr_perma_revive_all = 1;
+        level.cs_revive_line = level.ch_rail_line;
+        level.cs_ds_revive_reach = 150;  // how far apart you can be to revive through the fence
+        level.cs_ds_wall_reach   = 80;   // how close to the fence you both need to be
+        level.cs_ds_near_reach   = 80;   // how close to revive someone on your own side
+        level thread scripts\zm\bfr::cs_double_side_revives();
+        level thread ch_ds_side_watch();
+    }
 
     // Setup mode until the M14 is set (or "set ch_setup 1").
     level.fr_setup_mode = !isdefined( level.fr_wall_origin ) || getdvar( "ch_setup" ) == "1";
@@ -805,7 +847,8 @@ ch_reach_spot( player )
     // (1668, 1674), the right side path by the pile, a spot their paths don't get to.)
     hub = ( 1450, 1650, 20 );
 
-    if ( level.fr_zone == 1 )
+    // (Double Side: from the middle of the half you're on.)
+    if ( level.fr_zone == 1 || level.fr_zone == 3 && player.origin[2] < 100 && !ch_same_side( player.origin, hub ) )
         hub = ( 1500, 2150, 20 );
 
     if ( player isonground() )
@@ -817,6 +860,15 @@ ch_reach_spot( player )
             if ( abs( nodes[i].origin[2] - player.origin[2] ) < 20 && findpath( hub, player.origin ) )
                 return player.ch_reach;
         }
+
+        // Standing on the floor itself (not up on a pew: bullets go through those, so a trace down from
+        // one finds the floor well under you) but with no path node that close: your own spot, if they
+        // have a path to it. In the corner by the build table and the doorway's doors (the lantern), the
+        // nearest node is 60-odd away: sent there, zombies ran up to you and stopped just out of reach,
+        // swinging at the air (the user, v1.191).
+        // (Console "set ch_corner_fix 0": as before, for comparing.)
+        if ( getdvar( "ch_corner_fix" ) != "0" && ch_on_floor( player ) && ch_walk_up( player ) && findpath( hub, player.origin ) )
+            return player.ch_reach;
     }
 
     floor = ch_floor_under( player );
@@ -837,6 +889,36 @@ ch_reach_spot( player )
 
     // (None they can get to: where you are, as the game would.)
     return player.ch_reach;
+}
+
+// A body can walk straight up to you from a path node near you (within 128, on your floor): a player-sized
+// trace from the node toward you gets within 56 of you, in a zombie's reach (64). (In the corner by the
+// lantern the build table's corner and the doors stop a body 31-48 short, measured; there it was the node
+// zombies were sent to that was out of reach.)
+ch_walk_up( player )
+{
+    nodes = getanynodearray( player.origin, 128 );
+    to = player.origin + ( 0, 0, 12 );
+
+    for ( i = 0; i < nodes.size; i++ )
+    {
+        if ( abs( nodes[i].origin[2] - player.origin[2] ) >= 20 )
+            continue;
+
+        end = playerphysicstrace( nodes[i].origin + ( 0, 0, 12 ), to );
+
+        if ( distancesquared( end, to ) < 3136 )
+            return 1;
+    }
+
+    return 0;
+}
+
+// The floor right under you (within 4): bullets stop on it, so it isn't a pew.
+ch_on_floor( player )
+{
+    t = bullettrace( player.origin + ( 0, 0, 8 ), player.origin - ( 0, 0, 40 ), 0, player );
+    return t["fraction"] < 1 && player.origin[2] - t["position"][2] < 4;
 }
 
 ch_floor_under( player )
@@ -1492,6 +1574,144 @@ ch_create_spawner_list( zkeys )
         }
     }
 
+    // Double Side: half from each side, the side that's had fewer this round next (ch_ds_list).
+    if ( level.fr_zone == 3 && kept.size > 0 )
+    {
+        level.ch_ds_all = kept;
+        kept = ch_ds_list( kept );
+    }
+
     if ( kept.size > 0 )
         level.zombie_spawn_locations = kept;
+}
+
+// Double Side's spawns (the user, v1.191): half the zombies on each side. The M14 side's come through its
+// two barriers under the awning (church1, church2), half each. The Olympia side's: half through its
+// barrier on the ground floor (church3), the rest by the drop down the scaffolding from the roof, all but
+// the few from the ceiling (the faller, a tenth of the side's). The game picks a spot at random from the
+// list each time, so each spot goes in it as many times as its share (out of 10 a side): just the side
+// that's due (level.ch_ds_next: the one with fewer so far this round), or both sides when neither is.
+ch_ds_list( all )
+{
+    sides = [];
+    sides[0] = [];
+    sides[1] = [];
+
+    for ( i = 0; i < all.size; i++ )
+    {
+        kind = ch_ds_kind( all[i] );
+        side = 1;
+        times = 1;
+
+        if ( kind == "bar" )
+        {
+            side = 0;
+            times = 5;
+        }
+        else if ( kind == "low" )
+            times = 5;
+        else if ( kind == "drop" )
+            times = 4;
+        else if ( kind == "other" && ch_same_side( all[i].origin, ( 1500, 2150, 20 ) ) )
+            side = 0;
+
+        for ( k = 0; k < times; k++ )
+            sides[side][sides[side].size] = all[i];
+    }
+
+    if ( isdefined( level.ch_ds_next ) && sides[level.ch_ds_next].size > 0 && getdvar( "ch_ds_balance" ) != "0" )
+        return sides[level.ch_ds_next];
+
+    return arraycombine( sides[0], sides[1], 1, 0 );
+}
+
+// What a church spawn spot is: "bar" (the M14 side's barriers under the awning), "low" (the Olympia side's
+// barrier), "ceiling" (the faller upstairs), "drop" (the roof's drop down the scaffolding) or "other".
+ch_ds_kind( spot )
+{
+    ss = "";
+
+    if ( isdefined( spot.script_string ) )
+        ss = spot.script_string;
+
+    if ( ss == "church1" || ss == "church2" )
+        return "bar";
+
+    if ( ss == "church3" )
+        return "low";
+
+    if ( isdefined( spot.script_noteworthy ) && issubstr( spot.script_noteworthy, "faller" ) || distance2d( spot.origin, ( 1544, 1503, 0 ) ) < 60 && spot.origin[2] > 300 )
+        return "ceiling";
+
+    if ( distance2d( spot.origin, ( 1590, 2087, 0 ) ) < 60 && spot.origin[2] > 400 )
+        return "drop";
+
+    return "other";
+}
+
+// Double Side: which side the next zombie comes in on. Every new zombie's spawn spot counts for its side
+// (spots the same as ch_ds_list), counted afresh each round; the side with fewer is next (a coin toss when
+// they're even), and the list is cut to that side's spots straight away.
+ch_ds_side_watch()
+{
+    level endon( "end_game" );
+    flag_wait( "start_zombie_round_logic" );
+    count = array( 0, 0 );
+    round = level.round_number;
+    level.ch_ds_counts = count;
+
+    for ( ;; )
+    {
+        wait 0.05;
+
+        if ( level.fr_setup_mode )
+            continue;
+
+        if ( level.round_number != round )
+        {
+            round = level.round_number;
+            count = array( 0, 0 );
+        }
+
+        zs = getaiarray( level.zombie_team );
+        changed = !isdefined( level.ch_ds_next );
+
+        for ( i = 0; i < zs.size; i++ )
+        {
+            z = zs[i];
+
+            if ( !isdefined( z ) || is_true( z.ch_ds_counted ) || !isdefined( z.spawn_point ) )
+                continue;
+
+            z.ch_ds_counted = 1;
+            kind = ch_ds_kind( z.spawn_point );
+            side = 1;
+
+            if ( kind == "bar" || kind == "other" && ch_same_side( z.spawn_point.origin, ( 1500, 2150, 20 ) ) )
+                side = 0;
+
+            count[side]++;
+            changed = 1;
+        }
+
+        level.ch_ds_counts = count;
+
+        if ( !changed )
+            continue;
+
+        if ( count[0] < count[1] )
+            level.ch_ds_next = 0;
+        else if ( count[1] < count[0] )
+            level.ch_ds_next = 1;
+        else
+            level.ch_ds_next = randomint( 2 );
+
+        if ( isdefined( level.ch_ds_all ) )
+        {
+            list = ch_ds_list( level.ch_ds_all );
+
+            if ( list.size > 0 )
+                level.zombie_spawn_locations = list;
+        }
+    }
 }

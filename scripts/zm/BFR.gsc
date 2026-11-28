@@ -203,7 +203,7 @@ init()
 {
     fr_register_challenges();
     precacheshader( "white" );
-    level.fr_version = "BETA v1.19";  // the menu's corner label, and sent with each run
+    level.fr_version = "BETA v1.191";  // the menu's corner label, and sent with each run
 
     if ( isdefined( level.fr_mapkey ) && level.fr_mapkey == "prison" )
         level thread fr_mob_bad_ending();
@@ -1415,7 +1415,8 @@ fr_register_challenges()
     ch.zones[1] = fr_add_zone( "Olympia Side", "Olympia side - the elevator room.", "corridor/splits_zone_b.txt", "pc_b_best_" );
     ch.zones[1].defaults["walkers"] = 0;
     ch.zones[0].defaults["health"] = 250;  // M14 Side: Juggernog on by default
-    ch.zones[1].defaults["health"] = 150;  // Olympia Side: three hits (the user, v1.17)
+    ch.zones[1].defaults["health"] = 150;  // Olympia Side: three hits solo (the user, v1.17)
+    ch.zones[1].coop_health = 100;         // solo only: two hits in co-op (the user, v1.191)
     ch.zones[1].wall_weapon = "rottweil72_zm";  // Olympia instead of the M14
 
     ch = fr_add_challenge( "candy", "Candy Shop", "buried", "Buried", "zm_buried", "processing", "zclassic", "zclassic" );
@@ -4021,12 +4022,13 @@ fr_precache_wall_weapon( weapon )
 }
 
 // A front-only wall-buy's prompt: none for a player behind its wall (eyes behind the wall-buy, as the
-// game's own front check measures), the game's own prompt otherwise.
+// game's own front check measures), the game's own prompt otherwise. (v1.191: none either through
+// another wall in front of it, the Green House's stairwell: BFR_extra.gsc's fr_wb_seen_func.)
 fr_wallbuy_front_prompt( player )
 {
     out = -1 * anglestoright( self.stub.angles );
 
-    if ( vectordot( player get_eye() - self.stub.origin, out ) < 0 )
+    if ( vectordot( player get_eye() - self.stub.origin, out ) < 0 || isdefined( level.fr_wb_seen_func ) && !self [[ level.fr_wb_seen_func ]]( player ) )
     {
         self sethintstring( "" );
         self setcursorhint( "HINT_NOICON" );  // (left as the weapon's, it showed a "pick up" prompt)
@@ -4056,6 +4058,11 @@ fr_grenade_prompt( player )
 fr_wallbuy_think()
 {
     self thread fr_wallbuy_prompt_keep();
+
+    // (Front-only: checked again while it's live, as the game only looks once you come near it.)
+    if ( is_true( self.stub.require_look_from ) && isdefined( level.fr_wb_watch_func ) )
+        self thread [[ level.fr_wb_watch_func ]]();
+
     self maps\mp\zombies\_zm_weapons::weapon_spawn_think();
 }
 
@@ -31261,6 +31268,10 @@ dw_vault_across( z, wall )
     if ( from_wall < 0 && ( is_true( level.dw_no_vault_out ) || is_true( level.dn_four ) || !dw_wants_out( z, a, out ) ) )
         return undefined;
 
+    // (Both ways alike, the Church's Double Side, v1.191: in too only for something in there.)
+    if ( from_wall > 0 && is_true( level.dw_both_ways ) && !dw_wants_out( z, a, out * -1 ) )
+        return undefined;
+
     // (Walking to the middle first, if it's being lined up (dw_vault_goal): only from there.)
     if ( is_true( level.dw_vault_centre ) && dw_lining_up( z ) && abs( along - len / 2 ) > 10 )
         return undefined;
@@ -31567,6 +31578,9 @@ dw_vault_lineup( z, wall )
     from_wall = vectordot( rel, out );
 
     if ( from_wall < 4 || from_wall > 150 || abs( side ) > 150 )
+        return undefined;
+
+    if ( is_true( level.dw_both_ways ) && !dw_wants_out( z, a, out * -1 ) )
         return undefined;
 
     reach = 30;

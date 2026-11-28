@@ -69,7 +69,7 @@ const MAPS = [
   ] },
   { name: 'Buried', colour: '#b45309', rooms: [
     ['candy', 'Candy Shop', ['Default', 'Double Side', 'M14 Side', 'Olympia Side', 'Both Sides']],
-    ['church', 'Church', ['Default', 'M14 Side', 'Olympia Side']],
+    ['church', 'Church', ['Default', 'Double Side', 'M14 Side', 'Olympia Side']],
   ] },
   { name: 'Mob of the Dead', colour: '#2563eb', rooms: [
     ['cdstreet', 'C-D Street', ['Default', 'M14 Side', 'Olympia Side']],
@@ -83,7 +83,7 @@ const MAPS = [
 const OTHER_MAP = 'Other Maps';
 // Co-op only zones (min_players in BFR_v0.96.gsc), by room id: no solo records, "Co-op only" in their
 // 1 Player cell.
-const COOP_ONLY = { candy: ['Double Side'] };
+const COOP_ONLY = { candy: ['Double Side'], church: ['Double Side'] };
 // What a room's default used to be called (before v0.96 it was named for what it covered): runs saved
 // under the old name count as Default.
 const OLD_DEFAULTS = { corridor: 'Both Sides', cdstreet: 'Both Sides', cellblock: 'M14 Side' };

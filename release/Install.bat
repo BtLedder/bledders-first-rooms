@@ -32,20 +32,6 @@ if not exist "%MOD%\" mkdir "%MOD%"
 copy /Y "%SRC%zm_bfr\mod.ff" "%MOD%\" >nul || goto :copyfail
 copy /Y "%SRC%zm_bfr\mod.iwd" "%MOD%\" >nul || goto :copyfail
 copy /Y "%SRC%zm_bfr\mod.json" "%MOD%\" >nul || goto :copyfail
-rem The CIA and CDC outfits' textures (Graphics > Character): kept beside the mod, and put in the game's
-rem images folder only where there's no file of that name, so your own custom outfits always win.
-set "OUTFITS=already there"
-if exist "%SRC%zm_bfr\bfr_char_images\" (
-  if not exist "%MOD%\bfr_char_images\" mkdir "%MOD%\bfr_char_images"
-  copy /Y "%SRC%zm_bfr\bfr_char_images\*.iwi" "%MOD%\bfr_char_images\" >nul || goto :copyfail
-  if not exist "%T6%\images\" mkdir "%T6%\images"
-  for %%F in ("%SRC%zm_bfr\bfr_char_images\*.iwi") do (
-    if not exist "%T6%\images\%%~nxF" (
-      copy /Y "%%~fF" "%T6%\images\" >nul
-      set "OUTFITS=added (yours kept)"
-    )
-  )
-)
 rem (The LAN shortcut's launcher: it finds your name by itself, see below.)
 copy /Y "%SRC%bfr_lan.ps1" "%MOD%\" >nul || goto :copyfail
 rem An update downloaded in the game that hasn't gone in yet: this install takes its place.
@@ -191,7 +177,6 @@ echo    World records helper ................. %RECORDS%
 echo    BFR Leaderboards shortcut ............ %PAGE%
 echo    BFR Zombies (LAN) shortcut ........... %LAN%
 echo    Key binds file ....................... %KEYS%
-echo    CIA / CDC outfit textures ............ %OUTFITS%
 echo    Clip videos .......................... %VIDEO%
 echo    Discord pings ........................ %PINGS%
 if defined BLOCKED goto :blocked

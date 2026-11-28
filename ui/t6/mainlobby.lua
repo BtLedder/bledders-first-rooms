@@ -1060,7 +1060,7 @@ end
 -- Whether there's an update on its way in (out, downloading, downloaded, or the game restarting for it).
 CoD.BFR.UpdatePending = function ( u )
 	local state = u.state or "none"
-	return state == "available" or state == "downloading" or state == "ready" or state == "restarting" or state == "failed"
+	return state == "available" or state == "downloading" or state == "ready" or state == "restarting" or state == "closing" or state == "failed"
 end
 
 -- One line for where updates are, and its colour (nil: nothing to say).
@@ -1071,9 +1071,9 @@ CoD.BFR.UpdateWords = function ( u )
 	elseif state == "downloading" then
 		return "Downloading " .. (u.latest or "the update") .. "...  " .. tostring( u.got or 0 ) .. " of " .. tostring( u.mb or 0 ) .. " MB", CoD.BOIIOrange
 	elseif state == "ready" then
-		return (u.latest or "The update") .. " is ready: restart to update", CoD.BOIIOrange
-	elseif state == "restarting" then
-		return "Restarting to update...", CoD.BOIIOrange
+		return (u.latest or "The update") .. " is ready: close the game to update", CoD.BOIIOrange
+	elseif state == "restarting" or state == "closing" then
+		return "Closing the game to update...", CoD.BOIIOrange
 	elseif state == "failed" then
 		return "The update didn't download. Try again in Updates.", { r = 0.85, g = 0.35, b = 0.3 }
 	end
@@ -1181,12 +1181,13 @@ end
 
 -- (How many lines of the release's notes the popup has room for.)
 CoD.BFR.UpdateNotes = 4
--- (RESTART NOW: how long to wait for the helper to say it's ready for the game to close, in seconds.)
+-- (CLOSE GAME: how long to wait for the helper to say it's ready for the game to close, in seconds.)
 CoD.BFR.RestartWait = 10
 
 -- UPDATES: the new version and its notes, then one button that does the next thing: UPDATE NOW
--- (downloads it, with a bar), RESTART NOW (the game closes, the helper puts the update in and starts the
--- game again), or CHECK NOW with nothing new. Esc / Back for later.
+-- (downloads it, with a bar), CLOSE GAME (the game closes and the helper puts the update in; you open the
+-- game again yourself: v1.191, it used to start again by itself, which didn't work for everyone), or
+-- CHECK NOW with nothing new. Esc / Back for later.
 LUI.createMenu.BFRUpdates = function ( controller )
 	local popup = CoD.Menu.NewMediumPopup( "BFRUpdates" )
 	popup.m_ownerController = controller
@@ -1271,7 +1272,7 @@ LUI.createMenu.BFRUpdates = function ( controller )
 			if (u.mb or 0) > 0 then
 				part = math.min( 1, (u.got or 0) / u.mb )
 			end
-		elseif state == "ready" or state == "restarting" then
+		elseif state == "ready" or state == "restarting" or state == "closing" then
 			part = 1
 		end
 		if part ~= nil then
@@ -1286,16 +1287,17 @@ LUI.createMenu.BFRUpdates = function ( controller )
 		local a, b = "", ""
 		if state == "available" then
 			label = "UPDATE NOW"
-			a = tostring( u.mb or 0 ) .. " MB. Then one restart and it's in."
+			a = tostring( u.mb or 0 ) .. " MB. Then close the game and open it again, and it's in."
 		elseif state == "downloading" then
 			label = "DOWNLOADING..."
 			a = "Downloading: " .. tostring( u.got or 0 ) .. " of " .. tostring( u.mb or 0 ) .. " MB"
 		elseif state == "ready" then
-			label = "RESTART NOW"
-			a = "Downloaded. RESTART NOW closes the game, puts the update in and starts it again."
-		elseif state == "restarting" then
-			label = "RESTARTING..."
-			a = "Closing the game. It starts again by itself in a few seconds."
+			label = "CLOSE GAME"
+			a = "Downloaded. CLOSE GAME, then open the game again."
+			b = "The update goes in while the game is closed."
+		elseif state == "restarting" or state == "closing" then
+			label = "CLOSING..."
+			a = "Closing the game. Open it again to play the new version."
 		elseif state == "failed" then
 			label = "TRY AGAIN"
 			a = "The download didn't work"
@@ -1313,7 +1315,7 @@ LUI.createMenu.BFRUpdates = function ( controller )
 		if asked == "check" and not pending then
 			a = "Checking..."
 		elseif asked == "restart" and state == "ready" then
-			label = "RESTARTING..."
+			label = "CLOSING..."
 			a = "Getting the update ready..."
 			b = ""
 		elseif asked == "lost" then
@@ -1330,9 +1332,9 @@ LUI.createMenu.BFRUpdates = function ( controller )
 		if asked == "check" and u.checked ~= self.bfrChecked then
 			asked = nil
 		end
-		-- RESTART NOW: quit once the helper says it's waiting for the game to close.
+		-- CLOSE GAME: quit once the helper says it's waiting for the game to close.
 		if asked == "restart" then
-			if u.state == "restarting" then
+			if u.state == "closing" or u.state == "restarting" then
 				asked = "quit"
 				Engine.Exec( controller, "quit" )
 			else
@@ -1356,9 +1358,9 @@ LUI.createMenu.BFRUpdates = function ( controller )
 			if asked ~= "restart" and asked ~= "quit" then
 				asked = "restart"
 				waited = 0
-				CoD.BFR.ClipCommand( controller, "restartupdate", "update", "" )
+				CoD.BFR.ClipCommand( controller, "closeupdate", "update", "" )
 			end
-		elseif state == "downloading" or state == "restarting" then
+		elseif state == "downloading" or state == "restarting" or state == "closing" then
 			return
 		else
 			asked = "check"
@@ -1621,7 +1623,7 @@ CoD.BFR.Rooms = {
 	{ id = "topbarn", zones = "Default", image = "bfr_topbarn_list", listImage = "bfr_topbarn_list", zoneImages = { "bfr_topbarn_default" }, name = "TOP BARN", mapkey = "farm", map = "zm_transit", loc = "farm", group = "zsurvival", gametype = "zstandard", desc = "The barn's second floor on Farm. Olympia wallbuy." },
 	{ id = "corridor", zones = "Default, M14 Side, Olympia Side", image = "bfr_corridor_list", listImage = "bfr_corridor_list", zoneImages = { "bfr_corridor_default", "bfr_corridor_m14", "bfr_corridor_olympia" }, name = "CORRIDOR", mapkey = "dierise", map = "zm_highrise", loc = "rooftop", group = "zclassic", gametype = "zclassic", desc = "The hallway next to the power room, elevator room, and storage room. Four windows, M14, Olympia, and nades." },
 	{ id = "candy", zones = "Default, M14 Side, Olympia Side, Both Sides, Double Side", image = "bfr_candy_list", listImage = "bfr_candy_list", zoneImages = { "bfr_candy_default", "bfr_candy_m14", "bfr_candy_olympia", "bfr_candy_both", "bfr_candy_double" }, name = "CANDY SHOP", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "Both downstairs rooms. Two windows, two uncontrolled spawns. M14 wallbuy and claymores." },
-	{ id = "church", zones = "Default, M14 Side, Olympia Side", image = "bfr_church_list", listImage = "bfr_church_list", zoneImages = { "bfr_church_default", "bfr_church_m14", "bfr_church_olympia" }, name = "CHURCH", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy." },
+	{ id = "church", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_church_list", listImage = "bfr_church_list", zoneImages = { "bfr_church_default", "bfr_church_m14", "bfr_church_olympia", "bfr_church_double" }, name = "CHURCH", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy." },
 	{ id = "diner", zones = "Default, Roof, Both Sides", image = "bfr_diner_list", listImage = "bfr_diner_list", zoneImages = { "bfr_diner_default", "bfr_diner_roof", "bfr_diner_both" }, name = "DINER", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "Inside the Diner. Four windows and the M14." },
 	{ id = "garage", zones = "Default, Alley, Both Sides", image = "bfr_garage_list", listImage = "bfr_garage_list", zoneImages = { "bfr_garage_default", "bfr_garage_backlot", "bfr_garage_both" }, name = "GARAGE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Garage lobby and repair bay. Four windows, M14 wallbuy, and nades." },
 	{ id = "cellblock", zones = "Default", image = "bfr_cellblock_list", listImage = "bfr_cellblock_list", zoneImages = { "bfr_cellblock_default" }, name = "MOB - M14 SIDE", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13." },
@@ -2238,7 +2240,7 @@ CoD.BFR.RoomSettings = {
 	diner = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
 	garage = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
 	cellblock = { round = -1, health = 100, walkers = 1 },
-	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, zoneHealth = { [2] = 150 } },
+	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [3] = 0 }, zoneHealth = { [2] = 150 }, coop = { [3] = true } },
 	cdstreet = { round = -1, health = 100, walkers = 1 },
 	yellowhouse = { round = -1, health = 150, walkers = 0, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", noPower = { [0] = true } },
 	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } }
@@ -3260,7 +3262,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.19"
+CoD.BFR.Version = "BETA v1.191"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()

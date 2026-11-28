@@ -13,7 +13,5 @@ installs it for you (UPDATES).
 - `BFR_records_helper.ps1` the records helper (world records, clips, updates)
 - `BFR_records_apps_script.gs` the records sheet's Apps Script
 - `release` Install.bat, README and the other files that go in the zip
-- `build.ps1` builds the mod (needs OpenAssetTools' Linker). The CIA / CDC models aren't in this
-  repository (they're the game's own): `tools/collect_chars.py` copies them out of an OAT Unlinker dump of
-  zm_nuked.ff into `chars/`.
+- `build.ps1` builds the mod (needs OpenAssetTools' Linker).
 - `publish.ps1` builds the zip and puts a version here.

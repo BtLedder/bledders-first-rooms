@@ -1,4 +1,4 @@
-Bledder's First Rooms - BETA v1.19 (EARLY ACCESS)
+Bledder's First Rooms - BETA v1.191 (EARLY ACCESS)
 
 
 --->> EASY INSTALL <<---
@@ -207,8 +207,8 @@ UPDATES
 When a new version of BFR is out, the update popup opens as soon as the main menu does (once each time you
 start the game), and UPDATE NOW shows above PLAY (the records helper looks on GitHub when it starts, each
 time the game opens, and every few hours while it's open). UPDATE NOW downloads it in a few seconds. Then
-RESTART NOW: the game closes, the update goes in, and the game starts again by itself. (Not now? Press Esc.
-Once it's downloaded, it also goes in by itself whenever you next close Black Ops 2.) Only the mod and the helper change; your records, settings
+CLOSE GAME: the game closes and the update goes in. Open the game again and you're on the new version. (Not now?
+Press Esc. Once it's downloaded, it also goes in by itself whenever you next close Black Ops 2.) Only the mod and the helper change; your records, settings
 and key binds stay. UPDATES in the main menu checks again any time. Without the records helper running
 there are no update checks: download the new zip and run Install.bat as before.
 
@@ -228,14 +228,11 @@ They're part of the mod, so they only change the game while the mod is loaded:
 
 
 CHARACTER
-Switched off in v1.19: Graphics > Character isn't in the menu, and everyone plays as the map's own
-characters. (Players felt zombies hit harder after switching outfits, so it's off while we look into it.)
-When it comes back: in a game, Graphics > Character picks your own player model on every map: CIA (the suit) or CDC (the
-hazmat suit), arms and all. Default is the map's own (Nuketown and the Farm: players 1 and 3 CIA, 2 and 4
-CDC; the other maps: their four characters). The models come with the mod.
-Custom outfits: your own CIA / CDC textures in storage\t6\images still show, on every map. BFR only puts
-the game's own textures there where you don't have a file of that name (and Uninstall.bat takes out only
-those, if they're unchanged).
+Gone: Graphics > Character (CIA / CDC) was switched off in v1.19 (switching outfits made zombies hit
+harder), and its models and textures are out of the mod now. Everyone plays as the map's own characters.
+The CIA / CDC textures v1.17 to v1.19 put in storage\t6\images are taken out again, only the ones that are
+still exactly the game's own: a custom outfit of yours stays.
+A film made with CIA / CDC on a map other than Nuketown or the Farm plays without the player's model.
 
 
 

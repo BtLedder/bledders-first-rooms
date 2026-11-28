@@ -1266,6 +1266,10 @@ $PBFiles = @{
     'candy|Olympia Side' = 'candy\splits_zone_b.txt'
     'candy|Both Sides' = 'candy\splits_zone_c.txt'
     'candy|Double Side' = 'candy\splits_zone_d.txt'
+    'church|Default' = 'church\splits.txt'
+    'church|M14 Side' = 'church\splits_zone_a.txt'
+    'church|Olympia Side' = 'church\splits_zone_b.txt'
+    'church|Double Side' = 'church\splits_zone_c.txt'
     'diner|Default' = 'diner\barriers_zone_a.txt'
     'diner|Roof' = 'diner\splits_zone_b.txt'
     'diner|Both Sides' = 'diner\barriers_both.txt'
@@ -1930,7 +1934,7 @@ $RoomNames = @{
     topbarn = @('Top Barn', @('Default'))
     corridor = @('Corridor', @('Default', 'M14 Side', 'Olympia Side'))
     candy = @('Candy Shop', @('Default', 'M14 Side', 'Olympia Side', 'Both Sides', 'Double Side'))
-    church = @('Church', @('Default', 'M14 Side', 'Olympia Side'))
+    church = @('Church', @('Default', 'M14 Side', 'Olympia Side', 'Double Side'))
     diner = @('Diner', @('Default', 'Roof', 'Both Sides'))
     garage = @('Garage', @('Default', 'Alley', 'Both Sides'))
     cellblock = @('Mob - M14 Side', @('Default'))
@@ -2639,14 +2643,14 @@ function Do-ClipCommand([string]$value) {
         return
     }
 
-    # (RESTART NOW: the game quits once this says "restarting"; the update goes in and the game is
-    # started again the way it was started.)
-    if ($verb -eq 'restartupdate') {
+    # (CLOSE GAME, v1.191: the game quits once this says "closing"; the update goes in as soon as it's
+    # closed, and the player opens the game again themselves. The game isn't started again any more: it
+    # didn't come back for some (the user, v1.191). restartupdate is the v1.17-v1.19 menus' RESTART NOW:
+    # the same now.)
+    if ($verb -eq 'closeupdate' -or $verb -eq 'restartupdate') {
         if ($script:Update.state -eq 'ready') {
-            $script:Relaunch = Get-GameLaunch
-            $script:RelaunchAt = Get-Date
-            $script:Update.state = 'restarting'
-            Write-Log "update: restarting the game to put $($script:Update.latest) in"
+            $script:Update.state = 'closing'
+            Write-Log "update: the game's closing to put $($script:Update.latest) in"
         }
 
         Write-UpdateLua
@@ -4286,7 +4290,7 @@ function Get-UpdateSummary([string]$body, [string]$name) {
 function Check-Update {
     $script:UpdateAt = Get-Date
 
-    if ($script:Update.state -eq 'downloading' -or $script:Update.state -eq 'ready' -or $script:Update.state -eq 'restarting') {
+    if ($script:Update.state -eq 'downloading' -or $script:Update.state -eq 'ready' -or $script:Update.state -eq 'restarting' -or $script:Update.state -eq 'closing') {
         return
     }
 
@@ -4516,13 +4520,6 @@ function Apply-Update {
             Copy-Item -LiteralPath (Join-Path $mod.Directory.FullName $f) -Destination $modDir -Force
         }
 
-        $chars = Join-Path $mod.Directory.FullName 'bfr_char_images'
-
-        if (Test-Path -LiteralPath $chars) {
-            New-Item -ItemType Directory -Force -Path (Join-Path $modDir 'bfr_char_images') | Out-Null
-            Copy-Item -Path (Join-Path $chars '*') -Destination (Join-Path $modDir 'bfr_char_images') -Force
-        }
-
         if (Test-Path (Join-Path $files 'bfr_lan.ps1')) {
             Copy-Item -LiteralPath (Join-Path $files 'bfr_lan.ps1') -Destination $modDir -Force
         }
@@ -4554,7 +4551,7 @@ function Apply-Update {
     }
 
     Write-Log "update: $($script:Update.latest) is in"
-    Ensure-CharImages
+    Remove-CharImages
     Remove-Item -LiteralPath $UpdateDir -Recurse -Force -ErrorAction SilentlyContinue
     $script:Update.state = 'uptodate'
     Write-UpdateLua
@@ -4572,11 +4569,11 @@ function Apply-Update {
     }
 }
 
-# The CIA and CDC models' textures (Graphics > Character): the mod keeps them in mods\zm_bfr\bfr_char_images,
-# a folder the game doesn't load, and each goes into storage\t6\images only if there's no file of that name
-# there already. Never in mod.iwd: that would beat a player's own custom outfit textures, which go in
-# storage\t6\images. (Install.bat does the same; this catches a texture deleted later, and an update's.)
-function Ensure-CharImages {
+# The CIA and CDC models' textures (Graphics > Character, v1.17-v1.19, gone since): those versions kept them
+# in mods\zm_bfr\bfr_char_images and put a copy of each in storage\t6\images where there was no file of that
+# name. Those copies come out again, but only ones still exactly the same as BFR's (a player's own custom
+# outfit stays), then the folder. Anything that can't go yet (the game has it open) is tried at the next start.
+function Remove-CharImages {
     $from = Join-Path $T6 'mods\zm_bfr\bfr_char_images'
 
     if (-not (Test-Path -LiteralPath $from)) {
@@ -4584,25 +4581,28 @@ function Ensure-CharImages {
     }
 
     $to = Join-Path $T6 'images'
-    $added = 0
+    $removed = 0
+    $left = 0
 
     foreach ($f in Get-ChildItem -LiteralPath $from -Filter '*.iwi' -File) {
-        $dest = Join-Path $to $f.Name
+        $copy = Join-Path $to $f.Name
 
-        if (-not (Test-Path -LiteralPath $dest)) {
-            try {
-                New-Item -ItemType Directory -Force -Path $to | Out-Null
-                Copy-Item -LiteralPath $f.FullName -Destination $dest
-                $added++
-            } catch {
-                Write-Log "character textures: $($_.Exception.Message)"
+        try {
+            if ((Test-Path -LiteralPath $copy) -and (Get-FileHash -LiteralPath $copy).Hash -eq (Get-FileHash -LiteralPath $f.FullName).Hash) {
+                Remove-Item -LiteralPath $copy -Force -ErrorAction Stop
+                $removed++
             }
+        } catch {
+            $left++
+            Write-Log "old character textures: $($_.Exception.Message)"
         }
     }
 
-    if ($added -gt 0) {
-        Write-Log "character textures: $added put in storage\t6\images (none there with those names)"
+    if ($left -eq 0) {
+        Remove-Item -LiteralPath $from -Recurse -Force -ErrorAction SilentlyContinue
     }
+
+    Write-Log "old character textures: $removed taken out of storage\t6\images, $left left for next time"
 }
 
 function Write-UpdateLua {
@@ -4642,7 +4642,7 @@ function Step-Update([bool]$open) {
         $script:Update.latest = "$(Get-Content (Join-Path $UpdateDir 'ready.txt') -TotalCount 1)"
     }
 
-    if (($script:Update.state -eq 'ready' -or $script:Update.state -eq 'restarting') -and -not $open) {
+    if (($script:Update.state -eq 'ready' -or $script:Update.state -eq 'restarting' -or $script:Update.state -eq 'closing') -and -not $open) {
         Apply-Update
     }
 
@@ -4662,9 +4662,9 @@ Remove-Item -LiteralPath $RenderDir -Recurse -Force -ErrorAction SilentlyContinu
 Restore-Screenshots
 
 try {
-    Ensure-CharImages
+    Remove-CharImages
 } catch {
-    Write-Log "character textures: $($_.Exception.Message)"
+    Write-Log "old character textures: $($_.Exception.Message)"
 }
 
 do {
@@ -4801,8 +4801,11 @@ do {
     }
 
     if (-not $Once) {
-        # (Plutonium's Black Ops 2 runs as plutonium-bootstrapper-win32.)
-        if (Get-Process -Name 'plutonium-bootstrapper-win32' -ErrorAction SilentlyContinue) {
+        # (Plutonium's Black Ops 2 runs as plutonium-bootstrapper-win32. After CLOSE GAME, every half second
+        # until the update's in, so it's in before the game can be opened again.)
+        if ($script:Update.state -eq 'closing') {
+            Start-Sleep -Milliseconds 500
+        } elseif (Get-Process -Name 'plutonium-bootstrapper-win32' -ErrorAction SilentlyContinue) {
             Start-Sleep -Seconds 1
         } else {
             Start-Sleep -Seconds 10

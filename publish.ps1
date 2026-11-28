@@ -43,9 +43,8 @@ $tmp = Join-Path $env:TEMP 'bfr_publish_build'
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Src 'build.ps1') -Out $tmp | Out-Host
 foreach ($f in 'mod.ff', 'mod.iwd', 'mod.json') { Copy-Item (Join-Path $tmp $f) (Join-Path $rel "BFR files\zm_bfr") -Force }
-$charRel = Join-Path $rel 'BFR files\zm_bfr\bfr_char_images'
-Remove-Item -Recurse -Force $charRel -ErrorAction SilentlyContinue
-Copy-Item (Join-Path $tmp 'bfr_char_images') $charRel -Recurse
+# (The CIA / CDC textures that v1.17-v1.19 shipped: not any more.)
+Remove-Item -Recurse -Force (Join-Path $rel 'BFR files\zm_bfr\bfr_char_images') -ErrorAction SilentlyContinue
 Copy-Item $helper (Join-Path $rel 'BFR files\records') -Force
 Remove-Item -Recurse -Force $tmp
 
@@ -66,8 +65,8 @@ try {
 }
 Write-Host ("Zip: {0} ({1:N0} bytes)" -f $zipPath, (Get-Item $zipPath).Length)
 
-# 4. The repository: the source, without the game's own files (the CIA/CDC models' assets: tools\collect_chars.py
-# makes them from the game; the decompiled stock menus) or the test logs.
+# 4. The repository: the source, without the game's own files (the old CIA/CDC models' assets in chars\; the
+# decompiled stock menus) or the test logs.
 $git = Join-Path $Src 'github'
 if (-not (Test-Path (Join-Path $git '.git'))) {
     New-Item -ItemType Directory -Force $git | Out-Null
@@ -104,9 +103,7 @@ installs it for you (UPDATES).
 - ``BFR_records_helper.ps1`` the records helper (world records, clips, updates)
 - ``BFR_records_apps_script.gs`` the records sheet's Apps Script
 - ``release`` Install.bat, README and the other files that go in the zip
-- ``build.ps1`` builds the mod (needs OpenAssetTools' Linker). The CIA / CDC models aren't in this
-  repository (they're the game's own): ``tools/collect_chars.py`` copies them out of an OAT Unlinker dump of
-  zm_nuked.ff into ``chars/``.
+- ``build.ps1`` builds the mod (needs OpenAssetTools' Linker).
 - ``publish.ps1`` builds the zip and puts a version here.
 "@
 [IO.File]::WriteAllText((Join-Path $git 'README.md'), $readme)

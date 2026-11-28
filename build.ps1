@@ -88,7 +88,7 @@ if (Get-Process -Name 'plutonium-bootstrapper-win32' -ErrorAction SilentlyContin
 $tmp = Join-Path $env:TEMP 'bfr_mod_build'
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-& $Linker --add-asset-search-path "$Src;$Src\chars" --add-source-search-path "$Src\zone_source" --output-folder "$tmp" mod
+& $Linker --add-asset-search-path "$Src" --add-source-search-path "$Src\zone_source" --output-folder "$tmp" mod
 
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$tmp\mod.ff")) {
     throw 'Linker failed to build mod.ff'
@@ -117,26 +117,15 @@ try {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $name, 'Optimal')
         }
     }
-
-    # (The CIA and CDC models' textures are NOT in mod.iwd: anything in it beats a player's own textures
-    # in storage\t6\images, which is where custom outfits go. They're copied there instead, only where
-    # there's no file of that name: bfr_char_images, below.)
 } finally {
     $zip.Dispose()
 }
 
 Copy-Item (Join-Path $Src 'mod.json') $Out -Force
 
-# The CIA and CDC models' textures (chars\images), beside the mod in bfr_char_images (the game doesn't
-# load that folder). Install.bat and the records helper copy each into storage\t6\images if there isn't
-# one of that name already, so a custom outfit always wins. (Their models and materials are in mod.ff.)
-$charOut = Join-Path $Out 'bfr_char_images'
-Remove-Item -Recurse -Force $charOut -ErrorAction SilentlyContinue
-
-if (Test-Path (Join-Path $Src 'chars\images')) {
-    New-Item -ItemType Directory -Force -Path $charOut | Out-Null
-    Copy-Item (Join-Path $Src 'chars\images\*.iwi') $charOut
-}
+# (v1.17-v1.19 put the CIA and CDC models' textures beside the mod in bfr_char_images. The switch is gone
+# and so are they: an old folder is taken out. The records helper tidies a player's copies of them.)
+Remove-Item -Recurse -Force (Join-Path $Out 'bfr_char_images') -ErrorAction SilentlyContinue
 
 # The key binds file (which button opens the BFR menu): only if the mod folder hasn't one, so changes
 # made to it are kept.
