@@ -1708,6 +1708,25 @@ S.Wrap = function ()
 			return menu
 		end
 	end
+	-- The match's D-pad binds (the extra Use button, bfr_use_button, and the downed-menu D-pad) on every
+	-- PC in the game. The host's lobby puts them in at Start Match, but a player who joined with
+	-- "connect <ip>" never went through a lobby and still had the main menu's plain binds, so their Use
+	-- button did nothing. The perks HUD is made for each player at the start of every match: the binds
+	-- go in then (ingamemenus.lua's BFRDpad, made to apply even if it thinks they're in already).
+	if LUI.createMenu.PerksArea ~= nil and not S.Wrapped.PerksArea then
+		S.Wrapped.PerksArea = true
+		local stock = LUI.createMenu.PerksArea
+		LUI.createMenu.PerksArea = function ( controller )
+			local menu = stock( controller )
+			pcall( function ()
+				if CoD.isZombie == true and CoD.InGameMenu ~= nil and CoD.InGameMenu.BFRDpad ~= nil and UIExpression.IsDemoPlaying( controller ) == 0 then
+					CoD.InGameMenu.BFRDpadPlain = true
+					CoD.InGameMenu.BFRDpad( controller, false )
+				end
+			end )
+			return menu
+		end
+	end
 	if LUI.createMenu.Demo_InGame ~= nil and not S.Wrapped.Demo_InGame then
 		S.Wrapped.Demo_InGame = true
 		local stock = LUI.createMenu.Demo_InGame
@@ -1727,7 +1746,7 @@ S.Wrap = function ()
 end
 
 S.AllWrapped = function ()
-	return S.Wrapped.DemoControls and S.Wrapped.Demo_InGame and S.Wrapped.Demo_Save_Popup and S.Wrapped.DemoInGameEnd and S.Wrapped.Scoreboard
+	return S.Wrapped.DemoControls and S.Wrapped.Demo_InGame and S.Wrapped.Demo_Save_Popup and S.Wrapped.DemoInGameEnd and S.Wrapped.Scoreboard and S.Wrapped.PerksArea
 end
 
 S.Wrap()

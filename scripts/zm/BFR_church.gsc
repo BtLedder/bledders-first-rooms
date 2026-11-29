@@ -507,6 +507,25 @@ ch_closest_player( origin, players )
     if ( !isdefined( self.animname ) || self.animname != "zombie" )
         return getclosest( origin, players );
 
+    // Double Side: a zombie goes for the players on its own side while any of them is up (the list is
+    // only players up and playing), and over the railing to the other side only once they're all down,
+    // as in the Candy Shop (the user, v1.192: some pulled to the other side). Its side is where it
+    // stands. (Console "set ch_ds_lock 0" before the map loads: as before, for comparing.)
+    if ( level.fr_zone == 3 && players.size > 1 && getdvar( "ch_ds_lock" ) != "0" )
+    {
+        mine = [];
+        side = ch_ds_side( self.origin );
+
+        for ( i = 0; i < players.size; i++ )
+        {
+            if ( ch_ds_side( players[i].origin ) == side )
+                mine[mine.size] = players[i];
+        }
+
+        if ( mine.size > 0 )
+            players = mine;
+    }
+
     best = undefined;
     best_len = 0;
 
@@ -969,6 +988,17 @@ ch_nodes_near( floor, most )
     }
 
     return out;
+}
+
+// Double Side: which side a spot is on: 0 the M14 side (the north end, the railing's (1500, 2150) side,
+// on the ground floor), 1 the Olympia side (the south end, and all of upstairs: its stairs, the loft and
+// the roof's drop down the scaffolding are that side's).
+ch_ds_side( pos )
+{
+    if ( pos[2] > 100 || !ch_same_side( pos, ( 1500, 2150, 20 ) ) )
+        return 1;
+
+    return 0;
 }
 
 // Same side of the sides' aisle railing line (always, in Default, or upstairs).

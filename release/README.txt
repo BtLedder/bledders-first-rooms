@@ -1,4 +1,4 @@
-Bledder's First Rooms - BETA v1.191 (EARLY ACCESS)
+Bledder's First Rooms - BETA v1.192 (EARLY ACCESS)
 
 
 --->> EASY INSTALL <<---
@@ -47,11 +47,12 @@ Two ways, both the same mod:
 		It uses your Plutonium name if you've played BFR through Plutonium before. If not, it asks for
 		your name the first time.
 
-In the main menu press PLAY: FEATURED has the best rooms and zones (each opens its lobby with the zone picked),
-ALL ROOMS has every room (LB / RB or F swaps them). Pick one, then Start Match.
+In the main menu press PLAY: ALL ROOMS has every room, FEATURED has the best rooms and zones (each opens its
+lobby with the zone picked). LB / RB, F or a click on the tab swaps them. Pick one, then Start Match.
 The FEATURED list can change from time to time without an update (the records helper brings the new one).
 
-In a game, the BFR menu opens with your Tactical Grenade button (or type .m in chat).
+In a game, the BFR menu opens with your Tactical Grenade key, or D-pad left on a controller (or type .m in chat).
+On a controller L1 is Use in a match (Square / X still works too).
 Always restart from the BFR menu, not the console or a key bind, so your records save and your
 Theater films stay good.
 

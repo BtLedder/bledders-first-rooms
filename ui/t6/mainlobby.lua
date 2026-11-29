@@ -1014,19 +1014,49 @@ CoD.BFR = {}
 -- only. Set again every time, as changing the controller layout in Options puts the plain binds back.
 -- Menus don't take a vstr bind, so the main menu and Theater get the game's plain D-pad binds back
 -- ("plain"), and the private match lobby, on the way into a game, puts the vstr ones in.
-CoD.BFR.DpadBinds = function ( controller, plain )
-	local ways = { { "DPAD_UP", "up", 1 }, { "DPAD_DOWN", "down", 2 }, { "DPAD_LEFT", "left", 3 }, { "DPAD_RIGHT", "right", 4 } }
+-- The controller's BFR buttons, from bfr_keybinds.cfg (the user, v1.192): the button that opens the BFR
+-- menu (blank: D-pad left, unless the extra Use is there; NONE: just the tactical grenade's button) and
+-- the extra Use (blank: R1, the lethal grenade moving to L1, only with the game's Default button layout;
+-- NONE: none, Square / X only). Returns the menu button, the Use button ("" for none).
+CoD.BFR.PadButtons = function ()
 	local menuButton = string.upper( UIExpression.DvarString( nil, "bfr_menu_button" ) or "" )
 	local useButton = string.upper( UIExpression.DvarString( nil, "bfr_use_button" ) or "" )
+	local layout = string.lower( UIExpression.DvarString( nil, "gpad_buttonsConfig" ) or "" )
+	if useButton == "" then
+		if layout == "" or layout == "buttons_default" then
+			useButton = "BUTTON_LSHLDR"
+		end
+	elseif useButton == "NONE" then
+		useButton = ""
+	end
+	if menuButton == "" then
+		if useButton ~= "DPAD_LEFT" then
+			menuButton = "DPAD_LEFT"
+		end
+	elseif menuButton == "NONE" then
+		menuButton = ""
+	end
+	return menuButton, useButton
+end
+
+CoD.BFR.DpadBinds = function ( controller, plain )
+	local ways = { { "DPAD_UP", "up", 1 }, { "DPAD_DOWN", "down", 2 }, { "DPAD_LEFT", "left", 3 }, { "DPAD_RIGHT", "right", 4 } }
+	local menuButton, useButton = CoD.BFR.PadButtons()
 	for i = 1, #ways, 1 do
 		local slot = "actionslot " .. ways[i][3]
 		if ways[i][1] == menuButton then
-			-- (The D-pad button picked in bfr_keybinds.cfg to open the BFR menu: the tactical grenade's
-			-- command, which is what opens it.)
-			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+smoke\"" )
+			-- (The D-pad button that opens the BFR menu: in a match it runs bfr_dpad_menu_<way>, the
+			-- tactical grenade's command (what opens the menu) while the menu's shut and its own way while
+			-- it's open (BFR.gsc fr_menu_dpad_set). In the menus it's the plain D-pad button, v1.192.)
+			if plain then
+				Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+" .. slot .. "\"" )
+			else
+				Engine.Exec( controller, "seta bfr_dpad_menu_" .. ways[i][2] .. " \"+smoke;wait 6;-smoke\"" )
+				Engine.Exec( controller, "bind " .. ways[i][1] .. " \"vstr bfr_dpad_menu_" .. ways[i][2] .. "\"" )
+			end
 		elseif ways[i][1] == useButton and not plain then
 			-- (The D-pad button picked in bfr_keybinds.cfg as an extra Use button: Use in a match only,
-			-- its own D-pad way in the menus. BFR's in-game menu takes it as left, BFR.gsc fr_menu_act_watch.)
+			-- its own D-pad way in the menus. BFR's in-game menu takes it as select, BFR.gsc fr_menu_act_watch.)
 			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+activate\"" )
 		elseif plain then
 			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+" .. slot .. "\"" )
@@ -1036,7 +1066,24 @@ CoD.BFR.DpadBinds = function ( controller, plain )
 		end
 		Engine.Exec( controller, "bind2 " .. ways[i][1] .. " \"\"" )
 	end
+	CoD.BFR.ShoulderBinds( controller, plain, useButton )
 	CoD.BFR.MenuBinds( controller )
+end
+
+-- R1 as the extra Use (bfr_use_button's default, v1.192): in a match R1 is Use and L1 the lethal
+-- grenade (the BFR menu has the D-pad now, and BFR rooms have no tactical grenades); in the menus both
+-- are the game's own again (L1 tactical, R1 lethal), as they are with any other Use button.
+-- (bfr_pad_r1: they were swapped, so they're put back even once R1 isn't the Use button any more.)
+CoD.BFR.ShoulderBinds = function ( controller, plain, useButton )
+	-- (L1 as the extra Use, the user's correction: R1 stays the lethal grenade. In a match L1 is Use, in
+	-- the menus the tactical again.)
+	if useButton == "BUTTON_LSHLDR" and not plain then
+		Engine.Exec( controller, "bind BUTTON_LSHLDR \"+activate\"" )
+		Engine.Exec( controller, "seta bfr_pad_l1 \"1\"" )
+	elseif useButton == "BUTTON_LSHLDR" or UIExpression.DvarString( nil, "bfr_pad_l1" ) == "1" then
+		Engine.Exec( controller, "bind BUTTON_LSHLDR \"+smoke\"" )
+		Engine.Exec( controller, "seta bfr_pad_l1 \"0\"" )
+	end
 end
 
 -- ------------------------------------------------------------------
@@ -1470,18 +1517,20 @@ end
 
 -- The key and controller button that open the BFR menu, from bfr_keybinds.cfg in the mod's folder
 -- (bfr_menu_key, bfr_menu_button; run when the main menu opens). The menu opens on the tactical grenade's
--- command (+smoke: BFR rooms have no tactical grenades), so the picked ones are bound to it. Blank: just
--- the tactical grenade button, as set in the game's Controls. A key picked before and since changed is
--- unbound (bfr_menu_bound: the ones this put on +smoke).
+-- command (+smoke: BFR rooms have no tactical grenades), so the picked ones are bound to it. A blank key:
+-- just the tactical grenade's key, as set in the game's Controls. A blank button: D-pad left (v1.192,
+-- CoD.BFR.PadButtons). A key picked before and since changed is unbound (bfr_menu_bound: the ones this
+-- put on +smoke).
 CoD.BFR.MenuBinds = function ( controller )
 	local key = string.upper( UIExpression.DvarString( nil, "bfr_menu_key" ) or "" )
-	local button = string.upper( UIExpression.DvarString( nil, "bfr_menu_button" ) or "" )
-	local use = string.upper( UIExpression.DvarString( nil, "bfr_use_button" ) or "" )
+	-- (The controller's two, as worked out from the file: CoD.BFR.PadButtons. "" for none.)
+	local button, use = CoD.BFR.PadButtons()
 	local was = UIExpression.DvarString( nil, "bfr_menu_bound" ) or ""
 	local now = ""
 	for old in string.gmatch( was, "[^ ]+" ) do
-		-- (Not a D-pad button: DpadBinds, just before this, already gave it back its own bind.)
-		if old ~= key and old ~= button and old ~= use and string.sub( old, 1, 5 ) ~= "DPAD_" then
+		-- (Not a D-pad button: DpadBinds, just before this, already gave it back its own bind. Nor L1 / R1:
+		-- CoD.BFR.ShoulderBinds puts those back.)
+		if old ~= key and old ~= button and old ~= use and string.sub( old, 1, 5 ) ~= "DPAD_" and old ~= "BUTTON_LSHLDR" and old ~= "BUTTON_RSHLDR" then
 			Engine.Exec( controller, "unbind " .. old )
 		end
 	end
@@ -1489,9 +1538,9 @@ CoD.BFR.MenuBinds = function ( controller )
 		Engine.Exec( controller, "bind " .. key .. " \"+smoke\"" )
 		now = key
 	end
-	-- (The extra Use button, bfr_use_button: a D-pad one is bound in DpadBinds.)
+	-- (The extra Use button, bfr_use_button: a D-pad one is bound in DpadBinds, R1 in ShoulderBinds.)
 	if use ~= "" and use ~= button and string.find( use, "[^%w_]" ) == nil then
-		if string.sub( use, 1, 5 ) ~= "DPAD_" then
+		if string.sub( use, 1, 5 ) ~= "DPAD_" and use ~= "BUTTON_LSHLDR" then
 			Engine.Exec( controller, "bind " .. use .. " \"+activate\"" )
 		end
 		now = now .. " " .. use
@@ -1672,12 +1721,8 @@ CoD.BFR.OpenRooms = function ( menu, event )
 	if CoD.MainLobby.ShouldPreventCreateLobby() then
 		return
 	elseif CoD.MainLobby.OnlinePlayAvailable( menu, event ) == 1 and CoD.MainLobby.IsControllerCountValid( menu, event.controller, UIExpression.DvarInt( nil, "party_maxlocalplayers_privatematch" ) ) == 1 then
-		-- (FEATURED first; the tab used last this session, if it was ALL ROOMS.)
-		local name = "BFRFeatured"
-		if UIExpression.DvarString( nil, "bfr_play_tab" ) == "all" then
-			name = "BFRRooms"
-		end
-		menu:openMenu( name, event.controller )
+		-- (ALL ROOMS first, always; FEATURED is the second tab, the user, v1.192.)
+		menu:openMenu( "BFRRooms", event.controller )
 		menu:close()
 	end
 end
@@ -1937,17 +1982,17 @@ LUI.createMenu.BFRRooms = function ( controller )
 	-- (All Rooms, every room by map, is off the list for now (the user, 2026-11-09): every room is a main
 	-- room. LUI.createMenu.BFRAllRooms is still there to put back.)
 	Engine.SetDvar( "bfr_play_tab", "all" )
-	return CoD.BFR.NewListMenu( "BFRRooms", controller, "PLAY", "MainLobby", items, 2 )
+	return CoD.BFR.NewListMenu( "BFRRooms", controller, "PLAY", "MainLobby", items, 1 )
 end
 
 -- ------------------------------------------------------------------
---  PLAY's two tabs: FEATURED (the user's pick of the best rooms and zones, v1.17), each to its room's
---  lobby with that zone picked, and ALL ROOMS, every room to its lobby. PLAY opens on FEATURED, or on
---  ALL ROOMS if that was the tab used last this session (bfr_play_tab). LB / RB (or the left / right
---  arrow keys, or the prompt at the bottom, Y / F) swap them.
+--  PLAY's two tabs: ALL ROOMS, every room to its lobby, and FEATURED (the user's pick of the best rooms
+--  and zones, v1.17), each to its room's lobby with that zone picked. PLAY always opens on ALL ROOMS
+--  (the user, v1.192; it was FEATURED first). LB / RB (or the left / right arrow keys, the prompt at the
+--  bottom, Y / F, or a click on the other tab's name) swap them.
 -- ------------------------------------------------------------------
 
-CoD.BFR.Tabs = { drop = 40, gap = 40, names = { "FEATURED", "ALL ROOMS" }, menus = { "BFRFeatured", "BFRRooms" } }
+CoD.BFR.Tabs = { drop = 40, gap = 40, names = { "ALL ROOMS", "FEATURED" }, menus = { "BFRRooms", "BFRFeatured" } }
 
 -- The featured rooms, in the user's order: room id, zone number (0 = Default, as BFR.gsc's fr_zone),
 -- picture, and words (the room's own words for a Default; a zone's, my drafts).
@@ -1979,6 +2024,19 @@ CoD.BFR.AddTabs = function ( menu, controller, tab )
 		end
 		local width = string.len( T.names[i] ) * 13
 		CoD.BFR.AddText( menu, T.names[i], left, left + width, top, CoD.fonts.Default, size, colour )
+		-- (The other tab's name can be clicked, the user, v1.192: on keyboard and mouse it only swapped
+		-- with the keys before.)
+		if i ~= tab then
+			CoD.BFR.ClickSpot( menu, left - 6, left + width + 6, top - 4, top + size + 6, function ( event )
+				if not menu.bfrSwapping then
+					menu.bfrSwapping = true
+					menu:processEvent( {
+						name = "bfr_tab_swap",
+						controller = event.controller or controller
+					} )
+				end
+			end )
+		end
 		left = left + width + T.gap
 	end
 	CoD.BFR.AddText( menu, "RB", left - T.gap + 6, left - T.gap + 40, top + 3, CoD.fonts.ExtraSmall, CoD.textSize.ExtraSmall, CoD.BFR.Grey )
@@ -2100,7 +2158,7 @@ LUI.createMenu.BFRFeatured = function ( controller )
 		end
 	end
 	Engine.SetDvar( "bfr_play_tab", "featured" )
-	return CoD.BFR.NewListMenu( "BFRFeatured", controller, "PLAY", "MainLobby", items, 1 )
+	return CoD.BFR.NewListMenu( "BFRFeatured", controller, "PLAY", "MainLobby", items, 2 )
 end
 
 -- A featured room picked: the room's lobby opens on that zone, on its defaults (friends can join there,
@@ -3262,7 +3320,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.191"
+CoD.BFR.Version = "BETA v1.192"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()

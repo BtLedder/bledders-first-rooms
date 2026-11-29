@@ -45,6 +45,11 @@ ex_room()
     // (gh_closest_player). Console "set gh_pull_fix 0" before the map loads: the game's own way.
     if ( level.fr_ch.id == "driveway" && level.fr_zone <= 1 && getdvar( "gh_pull_fix" ) != "0" && !isdefined( level.closest_player_override ) )
         level.closest_player_override = ::gh_closest_player;
+
+    // Yellow House, Whole House: the same, and outside the house a zombie keeps who it's after
+    // (yh_closest_player, the user, v1.192). Console "set yh_pull_fix 0" before the map loads: the game's.
+    if ( level.fr_ch.id == "yellowhouse" && level.fr_zone == 1 && getdvar( "yh_pull_fix" ) != "0" && !isdefined( level.closest_player_override ) )
+        level.closest_player_override = ::yh_closest_player;
 }
 
 // ------------------------------------------------------------------
@@ -192,12 +197,14 @@ gh_closest_player( origin, players )
         }
 
         // (The floors split at 40 up, as everywhere in BFR's Green House code: the first floor is about -55,
-        // the upstairs about 80.)
+        // the upstairs about 80.) Only players in the house: in Default, one out in the driveway is at the
+        // first floor's height, and zombies in at the kitchen door after someone upstairs turned for them
+        // and back again (measured, v1.192).
         same = [];
 
         for ( i = 0; i < players.size; i++ )
         {
-            if ( ( players[i].origin[2] > 40 ) == ( z > 40 ) )
+            if ( ( players[i].origin[2] > 40 ) == ( z > 40 ) && ( level.fr_zone != 0 || scripts\zm\bfr::dw_in_house( players[i].origin ) ) )
                 same[same.size] = players[i];
         }
 
@@ -206,7 +213,106 @@ gh_closest_player( origin, players )
 
         if ( same.size > 1 )
             players = same;
+        else if ( level.fr_zone == 0 && getdvar( "gh_out_fix" ) != "0" )
+        {
+            // (Default, nobody in the house on its floor: who it's after, as outside.)
+            keep = self ex_outside_pick( players );
+
+            if ( isdefined( keep ) )
+                return keep;
+        }
+    }
+    else if ( players.size > 1 && level.fr_zone == 0 && getdvar( "gh_out_fix" ) != "0" )
+    {
+        // (Default, outside the house: keeps who it's after, ex_outside_pick, the user, v1.192: "no
+        // weird pulls in co-op". Console "set gh_out_fix 0" before the map loads: as before.)
+        keep = self ex_outside_pick( players );
+
+        if ( isdefined( keep ) )
+            return keep;
     }
 
     return get_closest_player_using_paths( origin, players );
+}
+
+// ------------------------------------------------------------------
+//  Yellow House: zombies stay on their floor, and outside stay after who they're after
+// ------------------------------------------------------------------
+
+// Who a zombie goes for in the Whole House (level.closest_player_override). Left to Nuketown's pick
+// (shortest path, asked again every 1-3 s), with one of you upstairs and one down, zombies went in and
+// back out and in again, turning between you (the user, v1.192). In the house: someone on its own floor
+// while there's anyone there (floors split at level.nk_upstairs_z, 20: the floors are at -57 and 80); on
+// the stairs it keeps whoever it was after. Outside: who it was after (ex_outside_pick).
+yh_closest_player( origin, players )
+{
+    if ( !isdefined( self.animname ) || self.animname != "zombie" || !isai( self ) )
+        return getclosest( origin, players );
+
+    if ( players.size > 1 )
+    {
+        z = self.origin[2];
+
+        if ( scripts\zm\bfr::nk_in_room( self.origin ) )
+        {
+            if ( z > -40 && z < 60 && isdefined( self.favoriteenemy ) )
+            {
+                for ( i = 0; i < players.size; i++ )
+                {
+                    if ( players[i] == self.favoriteenemy )
+                        return players[i];
+                }
+            }
+
+            same = [];
+
+            for ( i = 0; i < players.size; i++ )
+            {
+                if ( ( players[i].origin[2] > level.nk_upstairs_z ) == ( z > level.nk_upstairs_z ) )
+                    same[same.size] = players[i];
+            }
+
+            if ( same.size == 1 )
+                return same[0];
+
+            if ( same.size > 1 )
+                players = same;
+        }
+        else
+        {
+            keep = self ex_outside_pick( players );
+
+            if ( isdefined( keep ) )
+                return keep;
+        }
+    }
+
+    return get_closest_player_using_paths( origin, players );
+}
+
+// Outside the house: the player this zombie is after, while they're still in the list, so it doesn't swap
+// between you as you move about the floors. Unless someone else is right by it (within 200, about its
+// height) and who it's after is over 400 off: undefined then, the game's pick.
+ex_outside_pick( players )
+{
+    cur = undefined;
+
+    for ( i = 0; i < players.size; i++ )
+    {
+        if ( isdefined( self.favoriteenemy ) && players[i] == self.favoriteenemy )
+            cur = players[i];
+    }
+
+    if ( !isdefined( cur ) || distance( self.origin, cur.origin ) <= 400 )
+        return cur;
+
+    for ( i = 0; i < players.size; i++ )
+    {
+        p = players[i];
+
+        if ( p != cur && distance( self.origin, p.origin ) < 200 && abs( p.origin[2] - self.origin[2] ) < 60 )
+            return undefined;
+    }
+
+    return cur;
 }

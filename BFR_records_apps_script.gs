@@ -162,6 +162,15 @@ function doPost(e) {
     return text_(linkDiscord_(e));
   }
 
+  // (Shared films: a co-op game's film from the host's helper, and each player saying they have it.)
+  if (e && e.parameter && e.parameter.action === 'share') {
+    return text_(takeShare_(e));
+  }
+
+  if (e && e.parameter && e.parameter.action === 'sharegot') {
+    return text_(gotShare_(e));
+  }
+
   if (e && e.parameter && (e.parameter.action === 'unclip' || e.parameter.action === 'retitle')) {
     return text_(changeClip_(e, e.parameter.action === 'retitle'));
   }
@@ -245,6 +254,14 @@ function doGet(e) {
   }
 
   // (Install.bat: is this game name on the Discord tab with a user ID already? Then it doesn't ask.)
+  if (e && e.parameter && e.parameter.shared !== undefined) {
+    return text_(listShares_(String(e.parameter.shared)));
+  }
+
+  if (e && e.parameter && e.parameter.sharefilm) {
+    return text_(giveShare_(String(e.parameter.sharefilm), String(e.parameter.who || '')));
+  }
+
   if (e && e.parameter && e.parameter.discordof !== undefined) {
     return text_(discordOf_(String(e.parameter.discordof)));
   }
@@ -2040,6 +2057,225 @@ function tidyFilms() {
 }
 
 // The records page (doGet with no run): PAGE_HTML with the records in it.
+// ---- Shared films ----
+//
+// In co-op only the host's game records a film, so the host's records helper shares the film of every
+// co-op game with the players who were in it. POST action=share: id (the game's run
+// id), host (the host's game name), names ("a, b, c": everyone in the game), room, roomname, zone,
+// players, round, film (the film's own name, as the host's demos folder has it), demo (base64), json.
+// Replies "BFR|share|ok", "BFR|share|have" (already shared), "BFR|share|none" (no one else to share it
+// with), "BFR|share|bad", "BFR|share|error".
+// Each player's helper asks GET shared=<their name>: one line per film for them they haven't got,
+// "BFRSHARE|id|film|room|zone|players|round|host", or "BFRSHARE|none"; downloads one with
+// GET sharefilm=<id>&who=<their name> ("BFRFILM|film|id|demo|json", as giveFilm_, or "BFR|share|none");
+// then POST action=sharegot (id, who). Once every player has it, or after SHARE_DAYS, its files go.
+// The files are kept in a private Drive folder, SHARE_FOLDER; each share is a script property share:<id>.
+const SHARE_FOLDER = 'BFR shared films';
+const SHARE_DAYS = 7;
+
+// A name as both sides compare it: no clan tag in front, no case.
+const shareName_ = (s) => String(s || '').replace(/^\[[^\]]*\]\s*/, '').trim().toLowerCase();
+
+function shareFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('shareFolder');
+
+  if (id) {
+    try {
+      const folder = DriveApp.getFolderById(id);
+
+      if (!folder.isTrashed()) {
+        return folder;
+      }
+    } catch (err) {
+    }
+  }
+
+  const folder = DriveApp.createFolder(SHARE_FOLDER);
+  props.setProperty('shareFolder', folder.getId());
+  return folder;
+}
+
+// Every share, by id (those past SHARE_DAYS go, files and all).
+function shares_() {
+  const props = PropertiesService.getScriptProperties();
+  const all = props.getProperties();
+  const out = {};
+  const old = Date.now() - SHARE_DAYS * 86400000;
+
+  for (const key of Object.keys(all)) {
+    if (key.indexOf('share:') !== 0) {
+      continue;
+    }
+
+    let s;
+
+    try {
+      s = JSON.parse(all[key]);
+    } catch (err) {
+      props.deleteProperty(key);
+      continue;
+    }
+
+    if (!s || !(s.time > old)) {
+      dropShare_(key.slice(6), s);
+      continue;
+    }
+
+    out[key.slice(6)] = s;
+  }
+
+  return out;
+}
+
+function dropShare_(id, s) {
+  if (s) {
+    trashFile_(s.demo);
+    trashFile_(s.json);
+  }
+
+  PropertiesService.getScriptProperties().deleteProperty('share:' + id);
+}
+
+const shareId_ = (s) => String(s || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40);
+
+function takeShare_(e) {
+  const p = e.parameter;
+  const id = shareId_(p.id);
+  const film = String(p.film || '');
+  const host = shareName_(p.host);
+  const round = parseInt(p.round, 10) || 0;
+
+  if (!id || !/^[a-z]+_zm_[a-z]+_\d+_\d+_\d{4}_\d+_\d+$/.test(film) || round < 1) {
+    return 'BFR|share|bad';
+  }
+
+  const names = String(p.names || '').split(/\s*[,|]\s*/).map(shareName_).filter((n) => n);
+  const to = names.filter((n, i) => n !== host && names.indexOf(n) === i).slice(0, 7);
+
+  if (to.length === 0) {
+    return 'BFR|share|none';
+  }
+
+  if (String(p.demo || '').length > FILM_MAX * 4 / 3 + 16) {
+    return 'BFR|share|bad';
+  }
+
+  let bytes;
+
+  try {
+    bytes = Utilities.base64Decode(String(p.demo || ''));
+  } catch (err) {
+    return 'BFR|share|bad';
+  }
+
+  const json = filmJson_(p.json);
+
+  if (bytes.length < 2048 || bytes.length > FILM_MAX || !isFilm_(bytes) || !json) {
+    return 'BFR|share|bad';
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+
+  try {
+    const props = PropertiesService.getScriptProperties();
+
+    if (props.getProperty('share:' + id)) {
+      return 'BFR|share|have';
+    }
+
+    const folder = shareFolder_();
+    const demo = folder.createFile(Utilities.newBlob(bytes, 'application/octet-stream', film + '.demo'));
+    const jsonFile = folder.createFile(Utilities.newBlob(json, 'application/json', film + '.json'));
+    const clean = (s) => String(s || '').replace(/[|\r\n]/g, ' ').slice(0, 40);
+    props.setProperty('share:' + id, JSON.stringify({
+      film: film, room: clean(p.room), zone: clean(p.zone), players: parseInt(p.players, 10) || 0,
+      round: round, host: clean(p.host), to: to, got: [], demo: demo.getId(), json: jsonFile.getId(),
+      time: Date.now()
+    }));
+  } catch (err) {
+    console.error(err);
+    return 'BFR|share|error';
+  } finally {
+    lock.releaseLock();
+  }
+
+  return 'BFR|share|ok';
+}
+
+function listShares_(who) {
+  const me = shareName_(who);
+
+  if (!me) {
+    return 'BFRSHARE|none';
+  }
+
+  const lines = [];
+  const all = shares_();
+
+  for (const id of Object.keys(all)) {
+    const s = all[id];
+
+    if (s.to.indexOf(me) >= 0 && s.got.indexOf(me) < 0) {
+      lines.push(['BFRSHARE', id, s.film, s.room, s.zone, s.players, s.round, s.host].join('|'));
+    }
+  }
+
+  return lines.length ? lines.join('\n') : 'BFRSHARE|none';
+}
+
+function giveShare_(id, who) {
+  const s = shares_()[shareId_(id)];
+  const me = shareName_(who);
+  const demo = s && s.to.indexOf(me) >= 0 && driveFile_(s.demo);
+  const json = demo && driveFile_(s.json);
+
+  if (!demo || !json) {
+    return 'BFR|share|none';
+  }
+
+  return ['BFRFILM', s.film, shareId_(id), Utilities.base64Encode(demo.getBlob().getBytes()),
+    Utilities.base64Encode(json.getBlob().getBytes())].join('|');
+}
+
+function gotShare_(e) {
+  const id = shareId_(e.parameter.id);
+  const me = shareName_(e.parameter.who);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const text = props.getProperty('share:' + id);
+
+    if (!text) {
+      return 'BFR|share|none';
+    }
+
+    const s = JSON.parse(text);
+
+    if (s.to.indexOf(me) < 0) {
+      return 'BFR|share|none';
+    }
+
+    if (s.got.indexOf(me) < 0) {
+      s.got.push(me);
+    }
+
+    // (Everyone has it: it goes from Drive.)
+    if (s.to.every((n) => s.got.indexOf(n) >= 0)) {
+      dropShare_(id, s);
+    } else {
+      props.setProperty('share:' + id, JSON.stringify(s));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
+  return 'BFR|share|ok';
+}
+
 // ---- Record montages ----
 //
 // A montage is a short film a record's player made from the record's film in Theater: the best moments

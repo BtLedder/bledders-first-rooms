@@ -26,14 +26,43 @@ CoD.InGameMenu.BFRDpad = function ( controller, plain )
 	end
 	CoD.InGameMenu.BFRDpadPlain = plain
 	local ways = { { "DPAD_UP", "up", 1 }, { "DPAD_DOWN", "down", 2 }, { "DPAD_LEFT", "left", 3 }, { "DPAD_RIGHT", "right", 4 } }
-	-- (The D-pad buttons picked in bfr_keybinds.cfg for the BFR menu and Use keep those binds; the Use one
-	-- is its own D-pad way while this menu is open.)
+	-- (The buttons from bfr_keybinds.cfg, worked out as mainlobby.lua's CoD.BFR.PadButtons does, v1.192:
+	-- the BFR menu's D-pad button (blank: D-pad left, unless the extra Use is there; NONE: none) and the
+	-- extra Use (blank: R1 with the game's Default layout; NONE: none). In here both are their own buttons.)
 	local menuButton = string.upper( UIExpression.DvarString( nil, "bfr_menu_button" ) or "" )
 	local useButton = string.upper( UIExpression.DvarString( nil, "bfr_use_button" ) or "" )
+	local layout = string.lower( UIExpression.DvarString( nil, "gpad_buttonsConfig" ) or "" )
+	if useButton == "" then
+		if layout == "" or layout == "buttons_default" then
+			useButton = "BUTTON_LSHLDR"
+		end
+	elseif useButton == "NONE" then
+		useButton = ""
+	end
+	if menuButton == "" then
+		if useButton ~= "DPAD_LEFT" then
+			menuButton = "DPAD_LEFT"
+		end
+	elseif menuButton == "NONE" then
+		menuButton = ""
+	end
+	-- (L1 as Use: in a match L1 Use (R1 stays the lethal grenade), in here the tactical again.)
+	if useButton == "BUTTON_LSHLDR" and not plain then
+		Engine.Exec( controller, "bind BUTTON_LSHLDR \"+activate\"" )
+		Engine.Exec( controller, "seta bfr_pad_l1 \"1\"" )
+	elseif useButton == "BUTTON_LSHLDR" or UIExpression.DvarString( nil, "bfr_pad_l1" ) == "1" then
+		Engine.Exec( controller, "bind BUTTON_LSHLDR \"+smoke\"" )
+		Engine.Exec( controller, "seta bfr_pad_l1 \"0\"" )
+	end
 	for i = 1, #ways, 1 do
 		local slot = "actionslot " .. ways[i][3]
-		if ways[i][1] == menuButton then
-			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+smoke\"" )
+		if ways[i][1] == menuButton and not plain then
+			-- (The BFR menu's: the tactical's command while that menu's shut, its own way while it's open,
+			-- BFR.gsc fr_menu_dpad_set; set here only if a game was joined without BFR's lobby.)
+			if UIExpression.DvarString( nil, "bfr_dpad_menu_" .. ways[i][2] ) == "" then
+				Engine.Exec( controller, "seta bfr_dpad_menu_" .. ways[i][2] .. " \"+smoke;wait 6;-smoke\"" )
+			end
+			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"vstr bfr_dpad_menu_" .. ways[i][2] .. "\"" )
 		elseif ways[i][1] == useButton and not plain then
 			Engine.Exec( controller, "bind " .. ways[i][1] .. " \"+activate\"" )
 		elseif plain then

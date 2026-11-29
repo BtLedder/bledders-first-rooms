@@ -37,7 +37,7 @@
 # Add -Once to answer a waiting request and stop (for testing). -Root and -WebAppUrl point it at a
 # test folder (in place of storage\t6) and a test web app.
 
-param([switch]$Once, [string]$Root, [string]$WebAppUrl)
+param([switch]$Once, [string]$Root, [string]$WebAppUrl, [switch]$Watch)
 
 $ErrorActionPreference = 'Stop'
 
@@ -72,6 +72,87 @@ $mutexName = 'Local\BFR_records_helper'
 
 if ($Root) {
     $mutexName += '_test'
+}
+
+# The watch (v1.192): the helper had stopped now and then with nothing in its log, and records, films and
+# the in-game leaderboard stopped with it until the PC restarted. So a second, tiny copy of this script
+# (-Watch, started by the helper, hidden) looks every 30 seconds for the helper (its "one copy" lock) and
+# starts it again if it's gone, noting in the log when it was last seen (alive.txt). The helper starts the
+# watch again if that's gone. Each is started on its own (through Windows' process service, not as the
+# other's child), so one stopping doesn't take the other with it. A new version of this file (an update):
+# the watch stops, and the new helper starts a new one.
+$AliveFile = Join-Path $PSScriptRoot 'alive.txt'
+$watchName = $mutexName + '_watch'
+$PowerShellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+function Start-Hidden([string]$arguments) {
+    $line = "`"$PowerShellExe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" $arguments"
+    $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+    $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $line.Trim(); ProcessStartupInformation = $startup }
+    return $r.ReturnValue
+}
+
+function Get-ExtraArgs {
+    $more = ''
+
+    if ($Root) {
+        $more += " -Root `"$Root`""
+    }
+
+    if ($WebAppUrl) {
+        $more += " -WebAppUrl `"$WebAppUrl`""
+    }
+
+    return $more
+}
+
+if ($Watch) {
+    $watchMutex = New-Object System.Threading.Mutex($false, $watchName)
+
+    if (-not $watchMutex.WaitOne(0)) {
+        exit
+    }
+
+    $mine = (Get-Item -LiteralPath $PSCommandPath).LastWriteTimeUtc
+
+    while ($true) {
+        Start-Sleep -Seconds 30
+
+        try {
+            if ((Get-Item -LiteralPath $PSCommandPath).LastWriteTimeUtc -ne $mine) {
+                exit
+            }
+        } catch {
+            exit
+        }
+
+        $held = $null
+
+        if ([System.Threading.Mutex]::TryOpenExisting($mutexName, [ref]$held)) {
+            $held.Dispose()
+            continue
+        }
+
+        $seen = ''
+
+        try {
+            $seen = "$(Get-Content -LiteralPath $AliveFile -TotalCount 1)"
+        } catch {
+        }
+
+        $result = ''
+
+        try {
+            $result = Start-Hidden (Get-ExtraArgs)
+        } catch {
+            $result = $_.Exception.Message
+        }
+
+        try {
+            Add-Content -Path $Log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "  watch: the helper wasn't running (last seen $seen): started it again ($result)")
+        } catch {
+        }
+    }
 }
 
 $mutex = New-Object System.Threading.Mutex($false, $mutexName)
@@ -243,6 +324,13 @@ function Answer-Request([string]$dir) {
         Note-FilmRound $run $isRecord $mine
     } catch {
         Write-Log "film round: $($_.Exception.Message)"
+    }
+
+    # (A co-op game: its film goes to the other players, Shared films.)
+    try {
+        Queue-ShareFilm $run $requestTime
+    } catch {
+        Write-Log "shared film: $($_.Exception.Message)"
     }
 
     if (-not $answer) {
@@ -1090,6 +1178,232 @@ function Send-FilmUploads {
         } elseif ($text) {
             Write-Log "film upload: unexpected answer: $($text.Substring(0, [Math]::Min(80, $text.Length)))"
         }
+    }
+}
+
+# ---- Shared films ----
+#
+# In co-op only the host's game records a film. So at the game over of every co-op game, the
+# host's helper notes it (BFR record demos\share out, a note each), and once the game has finished the film
+# sends it to the records sheet (POST action=share) with everyone's names. The other players' helpers ask
+# the sheet for films shared with their game name (bfr_self_name) and put each in their demos folder under
+# the host's own film name, so it's in Theater like a game they hosted; then they tell the sheet they have
+# it, and once everyone has, the sheet deletes it (7 days at most). The sheet's side: Shared films in
+# BFR_records_apps_script.gs.
+$ShareDir = Join-Path $RecordDemos 'share out'
+$ShareTried = @{}
+$ShareAt = [DateTime]::MinValue
+$ShareFailed = @{}
+
+function Queue-ShareFilm($run, [DateTime]$time) {
+    [long]$ms = 0
+    [int]$round = 0
+    [int]$players = 0
+
+    # (Only a game over has the time played; the start-of-game lookups don't.)
+    if (-not [long]::TryParse("$($run.ms)", [ref]$ms) -or $ms -le 0 -or -not [int]::TryParse("$($run.round)", [ref]$round) -or $round -lt 1) {
+        return
+    }
+
+    if (-not [int]::TryParse("$($run.players)", [ref]$players) -or $players -lt 2) {
+        return
+    }
+
+    New-Item -ItemType Directory -Force -Path $ShareDir | Out-Null
+    $note = @{
+        id = "$($run.id)"
+        time = $time.ToString('o')
+        room = "$($run.room)"
+        roomname = "$($run.roomname)"
+        zone = "$($run.zone)"
+        players = "$players"
+        names = "$($run.names)"
+        round = "$round"
+    }
+    $name = ("$($run.id)" -replace '[^0-9A-Za-z_-]', '_') + '.json'
+    [IO.File]::WriteAllText((Join-Path $ShareDir $name), ($note | ConvertTo-Json))
+    Write-Log "shared film: $($run.roomname) / $($run.zone) / $($players)p round $round to go to the other players"
+}
+
+# The host's side: each noted game's film to the sheet, once the game has finished it.
+function Send-SharedFilms([bool]$gameClosed) {
+    foreach ($file in (Get-ChildItem -Path $ShareDir -Filter '*.json' -File -ErrorAction SilentlyContinue)) {
+        if ($ShareTried.ContainsKey($file.Name) -and ((Get-Date) - $ShareTried[$file.Name]) -lt $UploadEvery) {
+            continue
+        }
+
+        $note = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json
+        $time = [DateTime]::Parse($note.time, $null, [Globalization.DateTimeStyles]::RoundtripKind)
+
+        if (((Get-Date) - $time).TotalDays -gt 7) {
+            Write-Log "shared film: gave up on $($note.roomname) / $($note.zone) round $($note.round)"
+            Remove-Item $file.FullName
+            continue
+        }
+
+        $demo = Find-RecordDemo $time $gameClosed
+
+        if (-not $demo) {
+            continue
+        }
+
+        $ShareTried[$file.Name] = Get-Date
+        $jsonPath = [IO.Path]::ChangeExtension($demo.FullName, '.json')
+        $bytes = [IO.File]::ReadAllBytes($demo.FullName)
+        $json = $null
+
+        if (Test-Path -LiteralPath $jsonPath) {
+            $json = Get-CleanFilmJson ([IO.File]::ReadAllText($jsonPath))
+        }
+
+        if (-not (Test-Film $bytes) -or -not $json) {
+            Write-Log "shared film: $($demo.Name) isn't a whole film (or is too big), not sent"
+            Remove-Item $file.FullName
+            continue
+        }
+
+        $fields = @{
+            action = 'share'
+            id = "$($note.id)"
+            host = Get-SelfName
+            names = "$($note.names)"
+            room = "$($note.room)"
+            roomname = "$($note.roomname)"
+            zone = "$($note.zone)"
+            players = "$($note.players)"
+            round = "$($note.round)"
+            film = [IO.Path]::GetFileNameWithoutExtension($demo.Name)
+            demo = [Convert]::ToBase64String($bytes)
+            json = $json
+        }
+
+        try {
+            $response = Invoke-WebRequest -Uri $WebApp -Method Post -Body $fields -UseBasicParsing -TimeoutSec 180
+            $text = $response.Content
+
+            if ($text -is [byte[]]) {
+                $text = [Text.Encoding]::UTF8.GetString($text)
+            }
+
+            $text = "$text".Trim()
+        } catch {
+            $text = ''
+            Write-Log "shared film: couldn't reach the sheet: $($_.Exception.Message)"
+        }
+
+        # (Any answer from the sheet is final: shared, already shared, no one to share it with, not a film.)
+        if ($text.StartsWith('BFR|share|') -and $text -ne 'BFR|share|error') {
+            Write-Log "shared film: $($demo.Name) ($($note.roomname) / $($note.zone) round $($note.round)): $text"
+            Remove-Item $file.FullName
+        } elseif ($text) {
+            Write-Log "shared film: unexpected answer: $($text.Substring(0, [Math]::Min(80, $text.Length)))"
+        }
+    }
+}
+
+# Everyone else's side: films shared with this player, into the demos folder. Asked at start, every
+# 2 minutes while the game is open and every 15 while it's closed.
+function Get-SharedFilms([bool]$open) {
+    $every = 15
+
+    if ($open) {
+        $every = 2
+    }
+
+    if ($script:ShareAt -ne [DateTime]::MinValue -and ((Get-Date) - $script:ShareAt).TotalMinutes -lt $every) {
+        return
+    }
+
+    $script:ShareAt = Get-Date
+    $me = Get-SelfName
+
+    if (-not $me) {
+        return
+    }
+
+    $who = [uri]::EscapeDataString($me)
+    $response = Invoke-WebRequest -Uri "$WebApp`?shared=$who" -UseBasicParsing -TimeoutSec 60
+    $text = $response.Content
+
+    if ($text -is [byte[]]) {
+        $text = [Text.Encoding]::UTF8.GetString($text)
+    }
+
+    $changed = $false
+    $downloaded = 0
+
+    foreach ($line in "$text".Trim().Split("`n")) {
+        $parts = $line.Trim().Split('|')
+
+        if ($parts.Count -lt 8 -or $parts[0] -ne 'BFRSHARE') {
+            continue
+        }
+
+        $id = $parts[1]
+        $film = $parts[2]
+
+        # (Not again for 10 minutes after a failed try.)
+        if ($ShareFailed.ContainsKey($id) -and ((Get-Date) - $ShareFailed[$id]).TotalMinutes -lt 10) {
+            continue
+        }
+
+        if ($film -notmatch '^[a-z]+_zm_[a-z]+_\d+_\d+_\d{4}_\d+_\d+$') {
+            continue
+        }
+
+        $path = Join-Path $DemoDir "$film.demo"
+
+        # (One of that name already there, this PC's own: it's left, and the sheet's told it's had.)
+        if (-not (Test-Path -LiteralPath $path)) {
+            # (While the game's open, one a look, so a game over isn't kept waiting: the rest next time.)
+            if ($open -and $downloaded -ge 1) {
+                break
+            }
+
+            $downloaded++
+            $got = Invoke-WebRequest -Uri "$WebApp`?sharefilm=$([uri]::EscapeDataString($id))&who=$who" -UseBasicParsing -TimeoutSec 180
+            $body = $got.Content
+
+            if ($body -is [byte[]]) {
+                $body = [Text.Encoding]::UTF8.GetString($body)
+            }
+
+            $f = "$body".Trim().Split('|')
+
+            if ($f.Count -ne 5 -or $f[0] -ne 'BFRFILM' -or $f[1] -ne $film) {
+                $ShareFailed[$id] = Get-Date
+                Write-Log "shared film: couldn't get $film"
+                continue
+            }
+
+            $bytes = [Convert]::FromBase64String($f[3])
+            $json = Get-CleanFilmJson ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($f[4])))
+
+            if (-not (Test-Film $bytes) -or -not $json) {
+                $ShareFailed[$id] = Get-Date
+                Write-Log "shared film: $film isn't a whole film, not kept"
+                continue
+            }
+
+            New-Item -ItemType Directory -Force -Path $DemoDir | Out-Null
+            [IO.File]::WriteAllText([IO.Path]::ChangeExtension($path, '.json'), $json)
+            [IO.File]::WriteAllBytes($path, $bytes)
+
+            # (Its room, zone and round for the Theater list, as a film recorded here.)
+            $films = Read-Films
+            $films[$film] = @{ room = "$($parts[3])"; zone = -1; zonename = "$($parts[4])"; round = [int]$parts[6]; rec = 0 }
+            New-Item -ItemType Directory -Force -Path $RecordDemos | Out-Null
+            [IO.File]::WriteAllText($FilmsList, ($films | ConvertTo-Json))
+            $changed = $true
+            Write-Log "shared film: $film from $($parts[7]) ($($parts[3]) / $($parts[4]) / $($parts[5])p round $($parts[6])) is in Theater"
+        }
+
+        $fields = @{ action = 'sharegot'; id = $id; who = $me }
+        [void](Invoke-WebRequest -Uri $WebApp -Method Post -Body $fields -UseBasicParsing -TimeoutSec 60)
+    }
+
+    if ($changed) {
+        Write-FilmsLua
     }
 }
 
@@ -4667,7 +4981,61 @@ try {
     Write-Log "old character textures: $($_.Exception.Message)"
 }
 
+# (v1.192: when it starts, what started it, and when it stops, in the log: it had stopped now and then with
+# nothing there. alive.txt has the time it was last running, for the watch.)
+$AliveAt = [DateTime]::MinValue
+$WatchAt = [DateTime]::MinValue
+
+if (-not $Once) {
+    $from = ''
+
+    try {
+        $pp = (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId
+        $from = "$pp $((Get-Process -Id $pp -ErrorAction SilentlyContinue).ProcessName)"
+    } catch {
+    }
+
+    Write-Log "helper started (pid $PID, from $from)"
+}
+
+function Step-Watch {
+    if ($Once) {
+        return
+    }
+
+    if (((Get-Date) - $script:AliveAt).TotalSeconds -ge 20) {
+        $script:AliveAt = Get-Date
+
+        try {
+            [IO.File]::WriteAllText($AliveFile, (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+        } catch {
+        }
+    }
+
+    if (((Get-Date) - $script:WatchAt).TotalSeconds -ge 60) {
+        $script:WatchAt = Get-Date
+        $w = $null
+
+        if ([System.Threading.Mutex]::TryOpenExisting($watchName, [ref]$w)) {
+            $w.Dispose()
+        } else {
+            $r = Start-Hidden ((Get-ExtraArgs) + ' -Watch')
+
+            if ($r -ne 0) {
+                Write-Log "watch: couldn't start it ($r)"
+            }
+        }
+    }
+}
+
+try {
 do {
+    try {
+        Step-Watch
+    } catch {
+        Write-Log "watch: $($_.Exception.Message)"
+    }
+
     if ($Render) {
         $busy = 0
 
@@ -4747,6 +5115,18 @@ do {
     }
 
     try {
+        Send-SharedFilms ((-not $open) -and ((Get-Date) - $LastOpen).TotalSeconds -gt 30)
+    } catch {
+        Write-Log "shared film: $($_.Exception.Message)"
+    }
+
+    try {
+        Get-SharedFilms $open
+    } catch {
+        Write-Log "shared films: $($_.Exception.Message)"
+    }
+
+    try {
         # (A test run on its own folder counts as the game being open.)
         Update-Clips ($open -or [bool]$Root)
     } catch {
@@ -4812,3 +5192,11 @@ do {
         }
     }
 } while (-not $Once)
+} catch {
+    Write-Log "helper stopped by an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+    throw
+} finally {
+    if (-not $Once) {
+        Write-Log "helper stopping (pid $PID)"
+    }
+}
