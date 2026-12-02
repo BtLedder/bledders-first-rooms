@@ -70,11 +70,9 @@ material,bfr_shaft_list
 material,bfr_topbarn_list
 material,bfr_yellowhouse_list
 // The PLAY page's Featured rooms (beta 1.0): their zones' list pictures.
-material,bfr_diner_roof_list
 material,bfr_garage_backlot_list
 material,bfr_cdstreet_olympia_list
 material,bfr_corridor_m14_list
-material,bfr_driveway_driveway_list
 material,bfr_candy_double_list
 // Church room pictures (v1.1).
 material,bfr_church_default
