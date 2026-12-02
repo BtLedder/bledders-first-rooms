@@ -1,4 +1,4 @@
-Bledder's First Rooms - BETA v1.192 (EARLY ACCESS)
+Bledder's First Rooms - BETA v1.2 (EARLY ACCESS)
 
 
 --->> EASY INSTALL <<---
@@ -47,14 +47,14 @@ Two ways, both the same mod:
 		It uses your Plutonium name if you've played BFR through Plutonium before. If not, it asks for
 		your name the first time.
 
-In the main menu press PLAY: ALL ROOMS has every room, FEATURED has the best rooms and zones (each opens its
-lobby with the zone picked). LB / RB, F or a click on the tab swaps them. Pick one, then Start Match.
-The FEATURED list can change from time to time without an update (the records helper brings the new one).
+In the main menu press PLAY: every room is there. Pick one, then Start Match.
 
 In a game, the BFR menu opens with your Tactical Grenade key, or D-pad left on a controller (or type .m in chat).
 On a controller L1 is Use in a match (Square / X still works too).
 Always restart from the BFR menu, not the console or a key bind, so your records save and your
 Theater films stay good.
+Anyone down when a round ends is revived straight away, in every room, so nobody bleeds out into the
+next round.
 
 
 
@@ -112,8 +112,8 @@ your run to the records sheet if every setting was the room's default all game, 
 A run has to get past the round it started on to count: past round 10, or past round 15 for 3 and 4 players (they start on 15 in every room but the Shaft).
 
 To see every world record, double-click "BFR Leaderboards" in this folder (Install.bat puts it on your desktop too). It opens the records page in your browser.
-In a game, the scoreboard (Tab) shows the room's world records under it (kept up to date by the records helper).
-In the main menu, Leaderboards has every map's records, and a PLAYERS tab after the maps: the top 10 players by world records held, with how many are 1P, 2P, 3P and 4P records and each one's highest round, then the highest round of all. X / Square (P on the keyboard, or a click) shows ALL or one player count. A co-op record counts for each of its players.
+In a game, the scoreboard (Tab) shows the room's world records under it (kept up to date by the records helper). Double Side zones are co-op only, so they show 2P, 3P and 4P.
+In the main menu, Leaderboards has every map's records (a map with more rows than fit scrolls: up / down past the last one), and a PLAYERS tab after the maps: the top 10 players by world records held, with how many are 1P, 2P, 3P and 4P records and each one's highest round, then the highest round of all. X / Square (P on the keyboard, or a click) shows ALL or one player count. A co-op record counts for each of its players.
 Pick any record for its RECORD INFO: the TOP 5 runs for that room, zone and player count (each team's best run, so one player can't fill the list), your own run lit up, or where you are if you're not in the top 5, and WATCH when the record has a film.
 Or copy and paste this link into your browser (it works on your phone too):
 

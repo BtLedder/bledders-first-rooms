@@ -958,6 +958,8 @@ LUI.createMenu.MainLobby = function ( f40_arg0 )
 				CoD.BFR.myPageNext = page
 				CoD.BFR.OpenMyRecords( self, { controller = f40_arg0 } )
 			else
+				CoD.BFR.boardFirst = tonumber( UIExpression.DvarString( nil, "bfr_watch_first" ) or "" ) or 1
+				CoD.BFR.boardFirstMap = CoD.BFR.boardMap
 				CoD.BFR.OpenRecords( self, { controller = f40_arg0 } )
 			end
 		end )
@@ -1675,6 +1677,7 @@ CoD.BFR.Rooms = {
 	{ id = "church", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_church_list", listImage = "bfr_church_list", zoneImages = { "bfr_church_default", "bfr_church_m14", "bfr_church_olympia", "bfr_church_double" }, name = "CHURCH", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy." },
 	{ id = "diner", zones = "Default, Roof, Both Sides", image = "bfr_diner_list", listImage = "bfr_diner_list", zoneImages = { "bfr_diner_default", "bfr_diner_roof", "bfr_diner_both" }, name = "DINER", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "Inside the Diner. Four windows and the M14." },
 	{ id = "garage", zones = "Default, Alley, Both Sides", image = "bfr_garage_list", listImage = "bfr_garage_list", zoneImages = { "bfr_garage_default", "bfr_garage_backlot", "bfr_garage_both" }, name = "GARAGE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Garage lobby and repair bay. Four windows, M14 wallbuy, and nades." },
+	{ id = "warehouse", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_warehouse_list", listImage = "bfr_warehouse_list", zoneImages = { "bfr_warehouse_default", "bfr_warehouse_m14", "bfr_warehouse_olympia", "bfr_warehouse_double" }, name = "WAREHOUSE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades." },
 	{ id = "cellblock", zones = "Default", image = "bfr_cellblock_list", listImage = "bfr_cellblock_list", zoneImages = { "bfr_cellblock_default" }, name = "MOB - M14 SIDE", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13." },
 	{ id = "cdstreet", zones = "Default, M14 Side, Olympia Side", image = "bfr_cdstreet_list", listImage = "bfr_cdstreet_list", zoneImages = { "bfr_cdstreet_default", "bfr_cdstreet_m14", "bfr_cdstreet_olympia" }, name = "C-D STREET", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The street between cell blocks C and D, the library, and broadway. M14, nades and the Olympia." },
 	{ id = "yellowhouse", zones = "Default, Whole House", image = "bfr_yellowhouse_list", listImage = "bfr_yellowhouse_list", zoneImages = { "bfr_yellowhouse_default", "bfr_yellowhouse_whole" }, name = "YELLOW HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy.\n\nRemember to shoot down the bike." },
@@ -1685,11 +1688,11 @@ CoD.BFR.Rooms = {
 -- image: the picture shown while a room is highlighted: the room's own (a "bfr_" material in mod.ff, its
 -- Default zone's, with faded edges: bfr_<room>_menu), or for now the game's own picture of its map and start location, from Custom Games.
 -- zoneImages: the room's own picture for each zone, in the zones' order, shown in the lobby.
-CoD.BFR.MainRooms = { "shaft", "topbarn", "diner", "garage", "corridor", "candy", "cellblock", "cdstreet", "yellowhouse", "driveway", "church" }
+CoD.BFR.MainRooms = { "shaft", "topbarn", "diner", "garage", "warehouse", "corridor", "candy", "cellblock", "cdstreet", "yellowhouse", "driveway", "church" }
 
 -- The maps in the games' order (as the in-game All Rooms folder).
 CoD.BFR.Maps = {
-	{ key = "transit", image = "menu_zm_transit_zencounter_diner", name = "DINER" },  -- (the game's own Diner picture, as the other maps' folders; the rooms inside have their own)
+	{ key = "transit", image = "menu_zm_transit_zencounter_diner", name = "TRANZIT" },  -- (the game's own Diner picture, as the other maps' folders; the rooms inside have their own) (v1.2, the user: one TranZit category for the Diner, the Garage and the Warehouse; the records' map name stays "Diner")
 	{ key = "farm", image = "menu_zm_transit_zsurvival_farm", name = "FARM" },
 	{ key = "nuked", image = "menu_zm_nuked_zsurvival_nuked", name = "NUKETOWN" },
 	{ key = "dierise", image = "menu_zm_highrise_zclassic_rooftop", name = "DIE RISE" },
@@ -1982,7 +1985,9 @@ LUI.createMenu.BFRRooms = function ( controller )
 	-- (All Rooms, every room by map, is off the list for now (the user, 2026-11-09): every room is a main
 	-- room. LUI.createMenu.BFRAllRooms is still there to put back.)
 	Engine.SetDvar( "bfr_play_tab", "all" )
-	return CoD.BFR.NewListMenu( "BFRRooms", controller, "PLAY", "MainLobby", items, 1 )
+	-- (No FEATURED tab for now, the user, v1.2: PLAY is just the rooms. To put it back, pass 1 as the
+	-- last argument here: CoD.BFR.Tabs, LUI.createMenu.BFRFeatured and the sheet's Featured list are kept.)
+	return CoD.BFR.NewListMenu( "BFRRooms", controller, "PLAY", "MainLobby", items, nil )
 end
 
 -- ------------------------------------------------------------------
@@ -2297,6 +2302,7 @@ CoD.BFR.RoomSettings = {
 	candy = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [4] = 0 }, zoneHealth = { [1] = 150, [2] = 150 }, coop = { [4] = true } },
 	diner = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
 	garage = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
+	warehouse = { round = -1, health = 100, walkers = 0, zoneHealth = { [1] = 100, [2] = 100, [3] = 100 }, coop = { [3] = true } },
 	cellblock = { round = -1, health = 100, walkers = 1 },
 	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [3] = 0 }, zoneHealth = { [2] = 150 }, coop = { [3] = true } },
 	cdstreet = { round = -1, health = 100, walkers = 1 },
@@ -3320,7 +3326,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.192"
+CoD.BFR.Version = "BETA v1.2"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()
@@ -3687,7 +3693,10 @@ CoD.BFR.Grid = {
 	width = 1120,
 	labelLeft = 14,
 	labelRight = 214,
-	cols = { 190, 220, 236, 260 }
+	cols = { 190, 220, 236, 260 },
+	-- (The most rows that fit with the hint lines above the Back / My Records prompts, seen in game: a map
+	-- with more scrolls, the user, v1.2: TRANZIT with the Warehouse's Double Side has ten, BURIED nine.)
+	rows = 7
 }
 
 -- Text that's drawn smaller when it's too long for its space (down to two thirds of its size), centred
@@ -3760,6 +3769,11 @@ CoD.BFR.ShowBoard = function ( menu, index )
 	end
 	if CoD.BFR.boardMap ~= nil and CoD.BFR.boardMap ~= index then
 		Engine.PlaySound( "cac_grid_nav" )
+	end
+	-- (Another map: its list from the top.)
+	if CoD.BFR.boardFirstMap ~= index then
+		CoD.BFR.boardFirst = 1
+		CoD.BFR.boardFirstMap = index
 	end
 	CoD.BFR.boardMap = index
 	local map = CoD.BFR.Maps[index]
@@ -3868,6 +3882,8 @@ CoD.BFR.ShowBoard = function ( menu, index )
 
 	-- (The Players tab: the players with the most world records, no films to pick.)
 	if map == nil then
+		menu.bfrBoardCells = nil
+		menu.bfrBoardCount = 0
 		menu.bfrFilms = {}
 		menu.bfrFilmToggle = nil
 		menu.bfrFilmPick = 0
@@ -3884,20 +3900,53 @@ CoD.BFR.ShowBoard = function ( menu, index )
 	end
 	top = top + small + 6
 
-	-- A row per room and zone.
+	-- A row per room and zone. More than fit (g.rows): a window of them that scrolls (the D-pad, stick or
+	-- arrow keys past the last one showing, or a click on the bar at the right), with "x-y of N".
 	local rowHeight = normal + small + 10
+	local entries = {}
 	local shade = false
-	local films = {}
-	local rowNumber = 0
 	for i = 1, #CoD.BFR.Rooms, 1 do
 		local room = CoD.BFR.Rooms[i]
 		if room.mapkey == map.key then
 			local zones = CoD.BFR.ZoneList( room )
 			shade = not shade
 			for z = 1, #zones, 1 do
-				local zone = zones[z]
+				table.insert( entries, { room = room, zone = zones[z], z = z, shade = shade } )
+			end
+		end
+	end
+	local first = 1
+	if #entries > g.rows then
+		first = math.max( 1, math.min( CoD.BFR.boardFirst or 1, #entries - g.rows + 1 ) )
+	end
+	CoD.BFR.boardFirst = first
+	local last = math.min( #entries, first + g.rows - 1 )
+	menu.bfrBoardFirst = first
+	menu.bfrBoardLast = last
+	menu.bfrBoardCount = #entries
+	-- (Every record on the map, showing or not, for moving round them: CoD.BFR.MoveFilm.)
+	local cells = {}
+	for r = 1, #entries, 1 do
+		local row = CoD.BFR.RecordRow( entries[r].room, entries[r].zone )
+		for p = 1, 4, 1 do
+			local cell = row and row.cells and row.cells[p]
+			if cell and not cell.coop and cell.round ~= nil and not (p == 1 and CoD.BFR.IsDoubleSide( entries[r].zone )) then
+				table.insert( cells, { row = r, col = p } )
+			end
+		end
+	end
+	menu.bfrBoardCells = cells
+	local listTop = top
+	local films = {}
+	for rowNumber = first, last, 1 do
+		local entry = entries[rowNumber]
+		local room = entry.room
+		local zone = entry.zone
+		local z = entry.z
+		shade = entry.shade
+		do
+			do
 				local row = CoD.BFR.RecordRow( room, zone )
-				rowNumber = rowNumber + 1
 
 				local bar = LUI.UIImage.new()
 				bar:setLeftRight( true, false, 0, width )
@@ -3926,7 +3975,9 @@ CoD.BFR.ShowBoard = function ( menu, index )
 				end
 
 				local mid = top + (rowHeight - normal) / 2
-				if z == 1 then
+				-- (The room's name on its Default row, and on the top row showing when that's one of its
+				-- zones further down: scrolled, its Default row is above.)
+				if z == 1 or rowNumber == first then
 					fit( page, room.name, g.labelLeft, g.labelRight, top + 4, CoD.fonts.Default, normal )
 					text( page, string.upper( zone ), g.labelLeft, g.labelRight, top + 4 + normal, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey )
 				else
@@ -3937,7 +3988,7 @@ CoD.BFR.ShowBoard = function ( menu, index )
 					local left = colLeft[p]
 					local right = left + g.cols[p]
 					local cell = row and row.cells and row.cells[p]
-					if cell and cell.coop then
+					if (cell and cell.coop) or (p == 1 and CoD.BFR.IsDoubleSide( zone )) then
 						text( page, "Co-op only", left, right, mid, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, centre )
 					elseif cell and cell.round ~= nil then
 						-- (Every record can be picked, for its RECORD INFO: its top runs, and WATCH where it has a
@@ -3986,10 +4037,40 @@ CoD.BFR.ShowBoard = function ( menu, index )
 		end
 	end
 
+	-- (More than fit: which ones are showing, and a thin bar at the right that shows where; a click above
+	-- or below its marker scrolls a row.)
+	local scrollHint = ""
+	if #entries > g.rows then
+		scrollHint = "Rows " .. first .. "-" .. last .. " of " .. #entries .. "    Up / down: scroll"
+		local listH = top - listTop
+		local track = LUI.UIImage.new()
+		track:setLeftRight( true, false, width + 8, width + 11 )
+		track:setTopBottom( true, false, listTop, top )
+		track:setRGB( 1, 1, 1 )
+		track:setAlpha( 0.12 )
+		page:addElement( track )
+		local thumbH = math.max( 20, listH * g.rows / #entries )
+		local thumbTop = listTop + (listH - thumbH) * (first - 1) / math.max( 1, #entries - g.rows )
+		local thumb = LUI.UIImage.new()
+		thumb:setLeftRight( true, false, width + 8, width + 11 )
+		thumb:setTopBottom( true, false, thumbTop, thumbTop + thumbH )
+		thumb:setRGB( CoD.BOIIOrange.r, CoD.BOIIOrange.g, CoD.BOIIOrange.b )
+		page:addElement( thumb )
+		CoD.BFR.ClickSpot( page, width, width + 24, listTop, thumbTop, function ( event )
+			CoD.BFR.ScrollBoard( menu, -1 )
+		end )
+		CoD.BFR.ClickSpot( page, width, width + 24, thumbTop + thumbH, top, function ( event )
+			CoD.BFR.ScrollBoard( menu, 1 )
+		end )
+	end
+
 	if CoD.BFRRecordsData ~= nil and CoD.BFRRecordsData.updated ~= nil then
 		text( page, "Updated " .. CoD.BFRRecordsData.updated, g.labelLeft, width, top + 10, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey )
 	end
 	text( page, "LB / RB or click a map: change map", 0, width - g.labelLeft, top + 10, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, LUI.Alignment.Right )
+	if scrollHint ~= "" then
+		text( page, scrollHint, 0, width - g.labelLeft, top + 10 + small + 2, CoD.fonts.ExtraSmall, small, CoD.BFR.Grey, LUI.Alignment.Right )
+	end
 
 	-- Records with a film: the D-pad, stick or arrow keys move around them (or the mouse points at one),
 	-- A / Enter / a click watches it. The picked one gets the game's own leaderboard highlight (its
@@ -4018,9 +4099,49 @@ CoD.BFR.ShowBoard = function ( menu, index )
 				CoD.BFR.PickFilm( menu, i )
 			end )
 		end
+		-- (Scrolled to a record: it's picked.)
+		local want = menu.bfrPickCell
+		menu.bfrPickCell = nil
+		if want ~= nil then
+			for i = 1, #films, 1 do
+				if films[i].row == want.row and films[i].col == want.col then
+					CoD.BFR.PickFilm( menu, i )
+				end
+			end
+		end
 	else
 		menu.bfrFilmHighlight = nil
+		menu.bfrPickCell = nil
 	end
+end
+
+-- A Double Side zone (co-op only: no 1P record).
+CoD.BFR.IsDoubleSide = function ( zone )
+	return zone ~= nil and string.find( zone, "Double Side", 1, true ) ~= nil
+end
+
+-- The world records a row up or down (way -1 / 1), keeping the picked record if it still shows, and
+-- with pick (a record, { row, col }) picked once it's drawn. Nothing to scroll: nothing happens.
+CoD.BFR.ScrollBoard = function ( menu, way, pick )
+	local count = menu.bfrBoardCount or 0
+	local first = menu.bfrBoardFirst or 1
+	local rows = CoD.BFR.Grid.rows
+	local wanted = math.max( 1, math.min( first + way, count - rows + 1 ) )
+	if count <= rows or (wanted == first and pick == nil) then
+		return
+	end
+	if pick == nil then
+		local f = menu.bfrFilms and menu.bfrFilms[menu.bfrFilmPick or 0]
+		if f ~= nil and wanted <= f.row and f.row <= wanted + rows - 1 then
+			pick = { row = f.row, col = f.col }
+		end
+	end
+	CoD.BFR.boardFirst = wanted
+	menu.bfrPickCell = pick
+	if pick == nil then
+		Engine.PlaySound( "cac_grid_nav" )
+	end
+	CoD.BFR.RedrawBoard( menu, CoD.BFR.boardMap )
 end
 
 -- The D-pad, stick or arrow keys on the world records: the next record with a film that way (left /
@@ -4028,22 +4149,26 @@ end
 -- picked yet: the first one (the last, going up).
 CoD.BFR.MoveFilm = function ( menu, way )
 	local films = menu.bfrFilms or {}
-	if #films == 0 then
-		return
-	end
+	local all = menu.bfrBoardCells or films
 	local at = films[menu.bfrFilmPick or 0]
 	if at == nil then
-		if way == "up" then
-			CoD.BFR.PickFilm( menu, #films )
-		else
-			CoD.BFR.PickFilm( menu, 1 )
+		if #films > 0 then
+			if way == "up" then
+				CoD.BFR.PickFilm( menu, #films )
+			else
+				CoD.BFR.PickFilm( menu, 1 )
+			end
+		elseif way == "up" then
+			CoD.BFR.ScrollBoard( menu, -1 )
+		elseif way == "down" then
+			CoD.BFR.ScrollBoard( menu, 1 )
 		end
 		return
 	end
 	local best = nil
 	local bestScore = nil
-	for i = 1, #films, 1 do
-		local f = films[i]
+	for i = 1, #all, 1 do
+		local f = all[i]
 		local score = nil
 		if way == "left" and f.row == at.row and f.col < at.col then
 			score = at.col - f.col
@@ -4059,8 +4184,29 @@ CoD.BFR.MoveFilm = function ( menu, way )
 			bestScore = score
 		end
 	end
-	if best ~= nil then
-		CoD.BFR.PickFilm( menu, best )
+	if best == nil then
+		-- (Nothing more that way: rows past the last one showing still scroll into view.)
+		if way == "up" then
+			CoD.BFR.ScrollBoard( menu, -1 )
+		elseif way == "down" then
+			CoD.BFR.ScrollBoard( menu, 1 )
+		end
+		return
+	end
+	local target = all[best]
+	for i = 1, #films, 1 do
+		if films[i].row == target.row and films[i].col == target.col then
+			CoD.BFR.PickFilm( menu, i )
+			return
+		end
+	end
+	-- (Not showing: scrolled to, just far enough, and picked.)
+	local first = menu.bfrBoardFirst or 1
+	local rows = CoD.BFR.Grid.rows
+	if target.row < first then
+		CoD.BFR.ScrollBoard( menu, target.row - first, { row = target.row, col = target.col } )
+	else
+		CoD.BFR.ScrollBoard( menu, target.row - (first + rows - 1), { row = target.row, col = target.col } )
 	end
 end
 
@@ -4324,6 +4470,7 @@ LUI.createMenu.BFRWatchFilm = function ( controller )
 		Engine.SetDvar( "bfr_watch_back", from )
 		Engine.SetDvar( "bfr_watch_map", CoD.BFR.boardMap or 1 )
 		Engine.SetDvar( "bfr_watch_page", CoD.BFR.myPage or 1 )
+		Engine.SetDvar( "bfr_watch_first", CoD.BFR.boardFirst or 1 )
 		CoD.BFR.watchStarted = true
 		CoD.SwitchToTheaterLobby( controller )
 		Engine.SetDvar( "cg_drawFriendlyNames", 0 )

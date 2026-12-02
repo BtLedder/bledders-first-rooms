@@ -66,6 +66,7 @@ const MAPS = [
   { name: 'Diner', colour: '#7c3aed', rooms: [
     ['diner', 'Diner', ['Default', 'Roof', 'Both Sides']],
     ['garage', 'Garage', ['Default', 'Alley', 'Both Sides']],
+    ['warehouse', 'Warehouse', ['Default', 'Double Side', 'M14 Side', 'Olympia Side']],
   ] },
   { name: 'Buried', colour: '#b45309', rooms: [
     ['candy', 'Candy Shop', ['Default', 'Double Side', 'M14 Side', 'Olympia Side', 'Both Sides']],
@@ -83,7 +84,7 @@ const MAPS = [
 const OTHER_MAP = 'Other Maps';
 // Co-op only zones (min_players in BFR_v0.96.gsc), by room id: no solo records, "Co-op only" in their
 // 1 Player cell.
-const COOP_ONLY = { candy: ['Double Side'], church: ['Double Side'] };
+const COOP_ONLY = { candy: ['Double Side'], church: ['Double Side'], warehouse: ['Double Side'] };
 // What a room's default used to be called (before v0.96 it was named for what it covered): runs saved
 // under the old name count as Default.
 const OLD_DEFAULTS = { corridor: 'Both Sides', cdstreet: 'Both Sides', cellblock: 'M14 Side' };
@@ -132,7 +133,7 @@ const MS_PER_ROUND = 15000;
 // Each room's map, as a film's .json names it: a film of another map isn't that run's.
 const ROOM_MAPS = { shaft: 'zm_highrise', corridor: 'zm_highrise', topbarn: 'zm_transit', diner: 'zm_transit',
   garage: 'zm_transit', candy: 'zm_buried', cdstreet: 'zm_prison', cellblock: 'zm_prison',
-  yellowhouse: 'zm_nuked', driveway: 'zm_nuked' };
+  yellowhouse: 'zm_nuked', driveway: 'zm_nuked', church: 'zm_buried', warehouse: 'zm_transit' };
 
 function doPost(e) {
   if (e && e.parameter && e.parameter.action === 'film') {
@@ -212,8 +213,9 @@ function doPost(e) {
     try {
       const after = records_(runsTab_())[k];
 
+      // (Someone else's record taken, or the same team pushing its own: feedTaken_ tells them apart.)
       if (before && after && after.round === run.round && after.ms === run.ms && after.names === run.names &&
-          before.names !== after.names) {
+          (before.names !== after.names || before.round !== after.round || before.ms !== after.ms)) {
         taken = { before: before, after: after };
       }
     } catch (err) {
@@ -682,7 +684,7 @@ function keepBest_(runs) {
   const gone = [];
 
   rows.forEach((row, i) => {
-    const [, zone, players, round, , , date, , room, , film] = row;
+    const [, zone, players, round, names, , date, , room, , film] = row;
 
     if (!room || !zone || !round || Number(round) <= MIN_ROUND || coopOnly_(String(room), String(zone), Number(players))) {
       return;
@@ -690,17 +692,30 @@ function keepBest_(runs) {
 
     const when = new Date(date).getTime() || 0;
     const pending = when >= from && String(film || '') !== 'yes';
+    // (The same team as tops_ counts it: names in any order, any case.)
+    const team = String(names).split(',').map((n) => n.trim().toLowerCase()).filter((n) => n).sort().join(',');
 
     // (A run whose film never came used to be deleted after FILM_DAYS. They stay now, as RECORD INFO's
     // top runs count them; still only the best KEEP, apart from the proven ones, so they can't push
     // those out.)
     const k = key_(String(room), zoneOf_(String(room), String(zone)), Number(players)) + (pending ? '\u0001pending' : '');
-    (groups[k] = groups[k] || []).push({ row: i + 2, round: Number(round), when: when });
+    (groups[k] = groups[k] || []).push({ row: i + 2, round: Number(round), when: when, team: team });
   });
 
+  // Past the best KEEP, a run still stays if it's its team's best: one player with ten better runs
+  // used to push everyone else's run off the sheet (and off TOP 5) the moment it was saved.
   for (const list of Object.values(groups)) {
     list.sort((a, b) => b.round - a.round || a.when - b.when || a.row - b.row);
-    list.slice(KEEP).forEach((r) => gone.push(r.row));
+    const teams = {};
+
+    list.forEach((r, n) => {
+      const first = !teams[r.team];
+      teams[r.team] = true;
+
+      if (n >= KEEP && !first) {
+        gone.push(r.row);
+      }
+    });
   }
 
   // From the bottom up, so the rows above keep their numbers.
@@ -1708,8 +1723,24 @@ function feedTaken_(before, after) {
   const was = feedNames_(before.names);
   const winners = feedNames_(after.names).map((n) => n.toLowerCase());
 
-  // (The same team again, named in another order: not taken from anyone.)
+  // (The same team again (in any order): it beat its own record, the user, v1.2. No pings.)
   if (was.length === winners.length && was.every((n) => winners.includes(n.toLowerCase()))) {
+    const team = String(after.names).replace(/[|\/]/g, ' / ');
+    // (Records go by round, a tie keeps the first, so it's always a higher round.)
+    if (after.round <= before.round) {
+      return;
+    }
+
+    const pushed = '** pushed their record to **Round ' + after.round + '** (from Round ' + before.round + ').';
+    feedPost_({
+      embeds: [{
+        title: '📈 ' + feedEsc_(after.roomName) + ' / ' + feedEsc_(after.zone) + '  ·  ' + players,
+        url: DISCORD_PAGE,
+        color: parseInt(GOLD.slice(1), 16),
+        description: '**' + feedEsc_(team) + pushed +
+          (after.pending ? '\n⏳ Unverified until its film arrives.' : ''),
+      }],
+    });
     return;
   }
 

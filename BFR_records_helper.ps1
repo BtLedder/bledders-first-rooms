@@ -1591,6 +1591,10 @@ $PBFiles = @{
     'garage|Alley' = 'garage\splits_zone_b.txt'
     'garage|Backlot' = 'garage\splits_zone_b.txt'  # (the Alley's old name)
     'garage|Both Sides' = 'garage\splits.txt'
+    'warehouse|Default' = 'warehouse\splits.txt'
+    'warehouse|M14 Side' = 'warehouse\splits_zone_a.txt'
+    'warehouse|Olympia Side' = 'warehouse\splits_zone_b.txt'
+    'warehouse|Double Side' = 'warehouse\splits_zone_c.txt'
     'cellblock|Default' = 'cellblock\splits_zone_a.txt'
     'cdstreet|Default' = 'cdstreet\splits_zone_c.txt'
     'cdstreet|M14 Side' = 'cdstreet\splits_zone_a.txt'
@@ -2251,6 +2255,7 @@ $RoomNames = @{
     church = @('Church', @('Default', 'M14 Side', 'Olympia Side', 'Double Side'))
     diner = @('Diner', @('Default', 'Roof', 'Both Sides'))
     garage = @('Garage', @('Default', 'Alley', 'Both Sides'))
+    warehouse = @('Warehouse', @('Default', 'M14 Side', 'Olympia Side', 'Double Side'))
     cellblock = @('Mob - M14 Side', @('Default'))
     cdstreet = @('C-D Street', @('Default', 'M14 Side', 'Olympia Side'))
     yellowhouse = @('Yellow House', @('Default', 'Whole House'))
@@ -4260,6 +4265,23 @@ function Read-JsonFile([string]$path) {
     }
 }
 
+# Whether your game name is one of a record's names ("A, B, C" or "A/B/C"; colour codes and case ignored).
+function Test-SelfIn([string]$names) {
+    $self = (Get-SelfName) -replace '\^\d', ''
+
+    if (-not $self) {
+        return $false
+    }
+
+    foreach ($n in ($names -split '[/,]')) {
+        if (($n -replace '\^\d', '').Trim() -eq $self.Trim()) {
+            return $true
+        }
+    }
+
+    return $false
+}
+
 function Update-Taken {
     if (-not $script:BoardData) {
         return
@@ -4319,6 +4341,12 @@ function Update-Taken {
             continue
         }
 
+        # (You're on the team that has it now: not taken from you, the user, v1.192.)
+        if (Test-SelfIn "$($cell.names)") {
+            Write-Log "record beaten with you in it: $($entry.roomname) / $($entry.zone) / $($entry.players)p by $($cell.names), round $($cell.round), no note"
+            continue
+        }
+
         $events = @([pscustomobject]@{
             time = (Get-Date).ToUniversalTime().ToString('o')
             room = "$($entry.roomname)"
@@ -4335,6 +4363,9 @@ function Update-Taken {
         New-Item -ItemType Directory -Force -Path $RecordDemos | Out-Null
         [IO.File]::WriteAllText($HeldFile, ($held | ConvertTo-Json -Depth 3))
     }
+
+    # (Notes from before v1.192 for a record you're in: gone.)
+    $events = @($events | Where-Object { -not (Test-SelfIn "$($_.by)") })
 
     # (The last 20, two weeks at most.)
     $from = (Get-Date).ToUniversalTime().AddDays(-14)

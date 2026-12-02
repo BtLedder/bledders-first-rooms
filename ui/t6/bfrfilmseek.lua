@@ -1638,18 +1638,28 @@ S.AddRecords = function ( menu, controller )
 	heading:setRGB( CoD.BOIIOrange.r, CoD.BOIIOrange.g, CoD.BOIIOrange.b )
 	heading:setText( "WORLD RECORDS   " .. name )
 	panel:addElement( heading )
-	-- (Four columns across the scoreboard's width.)
-	local width = (CoD.SDSafeWidth or 864) / 4
-	for p = 1, 4, 1 do
-		local left = (p - 1) * width
+	-- (Four columns across the scoreboard's width. A Double Side zone is co-op only: no 1P, its three
+	-- columns spread across the same width, the user, v1.2.)
+	local low = 1
+	if string.find( zone, "Double Side", 1, true ) ~= nil then
+		low = 2
+	end
+	local width = (CoD.SDSafeWidth or 864) / (5 - low)
+	for p = low, 4, 1 do
+		local left = (p - low) * width
 		local y = small + 10
 		local cell = row and row.cells and row.cells[p]
 		text( p .. "P", left, left + width, y, CoD.fonts.ExtraSmall, small, CoD.offWhite, 0.5 )
 		if cell ~= nil and cell ~= false and cell.round ~= nil then
 			text( "Round " .. cell.round, left, left + width, y + small, CoD.fonts.Default, normal )
 			local names = cell.names or ""
-			if string.len( names ) > 34 then
-				names = string.sub( names, 1, 32 ) .. ".."
+			-- (34 letters fit a quarter of the panel; a Double Side's wider columns fit more.)
+			local most = 34
+			if low == 2 then
+				most = 45
+			end
+			if string.len( names ) > most then
+				names = string.sub( names, 1, most - 2 ) .. ".."
 			end
 			text( names, left + 4, left + width - 4, y + small + normal, CoD.fonts.ExtraSmall, small, CoD.offWhite, 0.6 )
 		else

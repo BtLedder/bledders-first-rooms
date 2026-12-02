@@ -32,6 +32,60 @@ init()
     }
 
     level thread ex_room();
+    level thread ex_round_revive();
+}
+
+// ------------------------------------------------------------------
+//  Revived as a round ends (the user, v1.2): anyone down when the round ends is up again at once, and
+//  anyone still down as the next one starts, so nobody bleeds out into the next round if it's started
+//  by accident. Every room. (Console "set bfr_round_revive 0" before the map loads: the game's own way.)
+// ------------------------------------------------------------------
+
+ex_round_revive()
+{
+    level endon( "end_game" );
+
+    if ( getdvar( "bfr_round_revive" ) == "0" )
+        return;
+
+    level.ex_round_revives = 0;
+    flag_wait( "start_zombie_round_logic" );
+
+    for ( ;; )
+    {
+        level waittill_any( "end_of_round", "start_of_round" );
+        level.ex_round_revives = level.ex_round_revives + ex_revive_downed();
+    }
+}
+
+// Everyone down (in last stand, not bled out) up again where they lie. Solo, on Quick Revive's own
+// countdown: that countdown ends at once (the game's own way of cutting it short), so it's never revived
+// twice. Mob's afterlife isn't a last stand to end here. How many were revived.
+ex_revive_downed()
+{
+    n = 0;
+    players = get_players();
+
+    for ( i = 0; i < players.size; i++ )
+    {
+        p = players[i];
+
+        if ( !isdefined( p ) || p.sessionstate != "playing" || !p maps\mp\zombies\_zm_laststand::player_is_in_laststand() || is_true( p.afterlife ) )
+            continue;
+
+        if ( is_true( p.waiting_to_revive ) )
+        {
+            flag_set( "instant_revive" );
+            wait_network_frame();
+            flag_clear( "instant_revive" );
+        }
+        else
+            p thread maps\mp\zombies\_zm_laststand::auto_revive( p );
+
+        n++;
+    }
+
+    return n;
 }
 
 ex_room()

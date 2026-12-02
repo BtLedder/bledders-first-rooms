@@ -82,6 +82,11 @@ material,bfr_church_m14
 material,bfr_church_olympia
 material,bfr_church_double
 material,bfr_church_list
+material,bfr_warehouse_default
+material,bfr_warehouse_m14
+material,bfr_warehouse_olympia
+material,bfr_warehouse_double
+material,bfr_warehouse_list
 
 // (The CIA and CDC models, v1.17-v1.19, are out of the build: the switch is gone. Their zone lines are
 // in chars\chars.zone.txt.)

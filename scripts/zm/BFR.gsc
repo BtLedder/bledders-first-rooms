@@ -99,7 +99,7 @@
                 Tap in the garage and the Mystery Box nearest it.
 
     SETUP MODE (moving the wall-buy, spawn, walls or the Corridor elevator)
-      Type  set shaft_setup 1,  set tb_setup 1  or  set pc_setup 1  in the console and restart.
+      Type  set shaft_setup 1,  set tb_setup 1,  set wh_setup 1  or  set pc_setup 1  in the console and restart.
       The on-screen text explains the buttons and shows the lines to paste into shaft_init() /
       tb_init() / pc_init() / pc_main(). Corridor starts in setup mode until it's set up.
       The menu is off while setup mode is on.
@@ -204,7 +204,7 @@ init()
 {
     fr_register_challenges();
     precacheshader( "white" );
-    level.fr_version = "BETA v1.192";  // the menu's corner label, and sent with each run
+    level.fr_version = "BETA v1.2";  // the menu's corner label, and sent with each run
 
     if ( isdefined( level.fr_mapkey ) && level.fr_mapkey == "prison" )
         level thread fr_mob_bad_ending();
@@ -1405,7 +1405,7 @@ fr_register_challenges()
 
     // The main rooms: the Challenge menu's page, in this order, with their maps. Every room (these and
     // the rest, like Mob - M14 Side, "cellblock") is in the All Rooms folder under them, by map.
-    level.fr_main_rooms = array( "shaft", "topbarn", "diner", "garage", "corridor", "candy", "cdstreet", "cellblock", "yellowhouse", "driveway", "church" );
+    level.fr_main_rooms = array( "shaft", "topbarn", "diner", "garage", "warehouse", "corridor", "candy", "cdstreet", "cellblock", "yellowhouse", "driveway", "church" );
 
     // Each challenge's default settings: used when the map loads and on map_restart. Settings
     // changed in the menu carry over through fast_restart and the menu's Restart.
@@ -1494,6 +1494,12 @@ fr_register_challenges()
     // The Church (Buried): registered in its own script, BFR_church.gsc (ch_register), as BFR.gsc is at
     // the game's limit for text and names in one script.
     f = getfunction( "scripts/zm/bfr_church", "ch_register" );
+
+    if ( isdefined( f ) )
+        [[ f ]]();
+
+    // The Warehouse (TranZit's Power Station, v1.2): registered in its own script, BFR_warehouse.gsc.
+    f = getfunction( "scripts/zm/bfr_warehouse", "wh_register" );
 
     if ( isdefined( f ) )
         [[ f ]]();
@@ -2364,6 +2370,11 @@ fr_ammo_give( weapon )
 fr_find_exit_point()
 {
     self endon( "death" );
+
+    // (A room's own run-off first: the Warehouse's jumps off the M14 platform.)
+    if ( isdefined( level.fr_exit_func ) && self [[ level.fr_exit_func ]]() )
+        return;
+
     player = get_players()[0];
     self notify( "stop_find_flesh" );
     self notify( "zombie_acquire_enemy" );
@@ -7936,10 +7947,14 @@ fr_menu_items( menu )
     else if ( menu == "challenges" )
     {
         // MAIN ROOMS (centred, grey, under the line), the main rooms (level.fr_main_rooms) each with its
-        // map on the right, then All Rooms in its own section. (12 rows: this page only.)
-        heading = fr_item( "MAIN ROOMS", "heading", "heading", "", 0 );
-        heading.centred = 1;
-        items[items.size] = heading;
+        // map on the right, then All Rooms in its own section. (12 rows: the heading only while the rooms
+        // leave a row for it; with the Warehouse, v1.2, they fill all 12.)
+        if ( level.fr_main_rooms.size < 12 )
+        {
+            heading = fr_item( "MAIN ROOMS", "heading", "heading", "", 0 );
+            heading.centred = 1;
+            items[items.size] = heading;
+        }
 
         for ( r = 0; r < level.fr_main_rooms.size; r++ )
         {
@@ -10126,10 +10141,23 @@ pc_place_at_spawn()
     }
 
     // Find the floor from a little above the spot (the saved height can be a bit off).
-    trace = bullettrace( spot + ( 0, 0, 56 ), spot - ( 0, 0, 200 ), 0, self );
+    // (A room with grating floors, level.fr_spawn_grating (the Warehouse): a player trace, as bullets go
+    // through grating and the spawn landed on the floor below, under the walkway, v1.2.)
+    if ( is_true( level.fr_spawn_grating ) )
+    {
+        from = spot + ( 0, 0, 30 );
+        pos = playerphysicstrace( from, spot - ( 0, 0, 200 ) );
 
-    if ( trace["fraction"] < 1 )
-        spot = trace["position"];
+        if ( pos[2] < from[2] - 1 )
+            spot = pos;
+    }
+    else
+    {
+        trace = bullettrace( spot + ( 0, 0, 56 ), spot - ( 0, 0, 200 ), 0, self );
+
+        if ( trace["fraction"] < 1 )
+            spot = trace["position"];
+    }
 
     self setorigin( spot + ( 0, 0, 1 ) );
     self setplayerangles( ( 0, yaw, 0 ) );
@@ -13943,7 +13971,7 @@ dn_counter_blocked()
     if ( !isdefined( level.dn_ctr_links ) )
         return 0;
 
-    start = self getnegotiationstartnode();
+    start = self fr_neg_start();
 
     if ( !isdefined( start ) )
         return 0;
@@ -13999,6 +14027,10 @@ dn_send_again()
 // the Diner's windows while any of its boards are up isn't made (dn_climb_blocked).
 dn_dotraverse( traversestate, traversealias, no_powerups )
 {
+    // (A room's own climbs to stop: the Warehouse's, v1.2.)
+    if ( isdefined( level.fr_traverse_gate ) && self [[ level.fr_traverse_gate ]]() )
+        return;
+
     if ( self dn_climb_blocked() )
         return;
 
@@ -14024,7 +14056,7 @@ dn_dotraverse( traversestate, traversealias, no_powerups )
 
     self.is_traversing = 1;
     self notify( "zombie_start_traverse" );
-    self.traversestartnode = self getnegotiationstartnode();
+    self.traversestartnode = self fr_neg_start();
     self orientmode( "face angle", self.traversestartnode.angles[1] );
     self.traversestartz = self.origin[2];
 
@@ -14078,7 +14110,7 @@ dn_climb_blocked()
     if ( !is_true( level.dn_windows_ready ) )
         return 0;
 
-    start = self getnegotiationstartnode();
+    start = self fr_neg_start();
 
     if ( !isdefined( start ) || !isdefined( start.target ) )
         return 0;
@@ -14469,7 +14501,7 @@ gr_crawl_blocked()
     if ( !is_true( level.gr_garage_door_shut ) )
         return 0;
 
-    start = self getnegotiationstartnode();
+    start = self fr_neg_start();
 
     if ( !isdefined( start ) || !isdefined( start.animscript ) || start.animscript != "zm_traverse_garage_door" )
         return 0;
@@ -21428,7 +21460,7 @@ dw_climb_cut()
     if ( !isdefined( level.dw_cut_climbs ) )
         return 0;
 
-    start = self getnegotiationstartnode();
+    start = self fr_neg_start();
 
     // (Default: none of the map's jumps down off the front balcony; its south end instead, dw_front_goal.
     // Nor back in through the window while who it's after is on the ground outside.)
@@ -21991,6 +22023,31 @@ dw_in_house( p )
     return 1;
 }
 
+// The climb this zombie is starting: the game's own answer, unless that's far from the zombie (Nuketown's
+// crawl out under the garage door named the garage hole's climb, so the crawl was played facing the hole's
+// way and the zombie crawled back into the garage, v1.2): then the nearest climb's start by it.
+fr_neg_start()
+{
+    start = self getnegotiationstartnode();
+
+    if ( isdefined( start ) && distance2d( start.origin, self.origin ) < 64 )
+        return start;
+
+    nodes = getanynodearray( self.origin, 64 );
+    best = undefined;
+
+    for ( i = 0; i < nodes.size; i++ )
+    {
+        if ( isdefined( nodes[i].animscript ) && isdefined( nodes[i].target ) && ( !isdefined( best ) || distance( nodes[i].origin, self.origin ) < distance( best.origin, self.origin ) ) )
+            best = nodes[i];
+    }
+
+    if ( isdefined( best ) )
+        return best;
+
+    return start;
+}
+
 // A zombie starting the map's climb in through the garage's hole (House Only): torn boards first, then in
 // as through any window (its own climb isn't played).
 dw_hole_climb()
@@ -21998,9 +22055,15 @@ dw_hole_climb()
     if ( !isdefined( level.dw_hole_bar ) )
         return 0;
 
-    start = self getnegotiationstartnode();
+    start = self fr_neg_start();
 
     if ( !isdefined( start ) || distance( start.origin, ( -924, 298, -56 ) ) > 24 )
+        return 0;
+
+    // (And the zombie itself at the hole: crawling out under the garage door, the game named the hole's
+    // climb as the one started, so the roof's zombies (way 3) were taken in through the hole instead, every
+    // one, in co-op (measured, v1.2, the user: "they get stuck at the garage door").)
+    if ( distance2d( self.origin, ( -924, 298, 0 ) ) > 64 )
         return 0;
 
     if ( !is_true( self.dw_hole ) )
