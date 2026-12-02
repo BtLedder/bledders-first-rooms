@@ -1677,7 +1677,7 @@ CoD.BFR.Rooms = {
 	{ id = "church", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_church_list", listImage = "bfr_church_list", zoneImages = { "bfr_church_default", "bfr_church_m14", "bfr_church_olympia", "bfr_church_double" }, name = "CHURCH", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy." },
 	{ id = "diner", zones = "Default, Roof, Both Sides", image = "bfr_diner_list", listImage = "bfr_diner_list", zoneImages = { "bfr_diner_default", "bfr_diner_roof", "bfr_diner_both" }, name = "DINER", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "Inside the Diner. Four windows and the M14." },
 	{ id = "garage", zones = "Default, Alley, Both Sides", image = "bfr_garage_list", listImage = "bfr_garage_list", zoneImages = { "bfr_garage_default", "bfr_garage_backlot", "bfr_garage_both" }, name = "GARAGE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Garage lobby and repair bay. Four windows, M14 wallbuy, and nades." },
-	{ id = "warehouse", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_warehouse_list", listImage = "bfr_warehouse_list", zoneImages = { "bfr_warehouse_default", "bfr_warehouse_m14", "bfr_warehouse_olympia", "bfr_warehouse_double" }, name = "WAREHOUSE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades." },
+	{ id = "warehouse", isNew = true, zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_warehouse_list", listImage = "bfr_warehouse_list", zoneImages = { "bfr_warehouse_default", "bfr_warehouse_m14", "bfr_warehouse_olympia", "bfr_warehouse_double" }, name = "WAREHOUSE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades." },
 	{ id = "cellblock", zones = "Default", image = "bfr_cellblock_list", listImage = "bfr_cellblock_list", zoneImages = { "bfr_cellblock_default" }, name = "MOB - M14 SIDE", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13." },
 	{ id = "cdstreet", zones = "Default, M14 Side, Olympia Side", image = "bfr_cdstreet_list", listImage = "bfr_cdstreet_list", zoneImages = { "bfr_cdstreet_default", "bfr_cdstreet_m14", "bfr_cdstreet_olympia" }, name = "C-D STREET", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The street between cell blocks C and D, the library, and broadway. M14, nades and the Olympia." },
 	{ id = "yellowhouse", zones = "Default, Whole House", image = "bfr_yellowhouse_list", listImage = "bfr_yellowhouse_list", zoneImages = { "bfr_yellowhouse_default", "bfr_yellowhouse_whole" }, name = "YELLOW HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy.\n\nRemember to shoot down the bike." },
@@ -1824,6 +1824,10 @@ CoD.BFR.NewListMenu = function ( name, controller, title, previous, items, tab )
 			end
 			local button = list:addButton( item.label, hint )
 			button:setActionEventName( item.event )
+			-- (A new room: NEW just past its name, pulsing, as BFR TV's.)
+			if item.newTag then
+				pcall( CoD.BFR.AddRoomNewTag, button, item.label )
+			end
 			if item.image ~= nil and menu.preview ~= nil then
 				button.bfrItem = item
 				button:registerEventHandler( "gain_focus", function ( self, event )
@@ -1957,8 +1961,15 @@ CoD.BFR.ShowPreview = function ( menu, item )
 	end
 end
 
+-- A new room (isNew in CoD.BFR.Rooms) shows NEW beside its name in PLAY until it's picked the first
+-- time (bfr_seen_<id>, kept in the mod's settings, as BFR TV's bfr_tv_seen; the user, v1.2).
+CoD.BFR.RoomIsNew = function ( room )
+	return room.isNew == true and UIExpression.DvarString( nil, "bfr_seen_" .. room.id ) ~= "1"
+end
+
 CoD.BFR.RoomItem = function ( room, withMap )
 	return {
+		newTag = CoD.BFR.RoomIsNew( room ),
 		label = room.name,
 		heading = room.name,
 		text = room.desc,
@@ -1968,9 +1979,34 @@ CoD.BFR.RoomItem = function ( room, withMap )
 		image = room.listImage or room.image,
 		event = "bfr_room_" .. room.id,
 		handler = function ( menu, event )
+			if CoD.BFR.RoomIsNew( room ) then
+				Engine.Exec( event.controller or 0, "seta bfr_seen_" .. room.id .. " 1" )
+			end
 			CoD.BFR.StartRoom( menu, room, event.controller )
 		end
 	}
+end
+
+-- NEW on a PLAY button, just past its name (measured in the button's own font, as the game's lobby
+-- measures its buttons), centred on its line.
+CoD.BFR.AddRoomNewTag = function ( button, label )
+	local font = CoD.CoD9Button.Font or CoD.fonts.Condensed
+	local size = CoD.CoD9Button.TextHeight or CoD.textSize.Condensed
+	local small = CoD.textSize.ExtraSmall
+	local width = string.len( label ) * size * 0.5
+	local ok, l, t, r = pcall( GetTextDimensions, label, font, size )
+	if ok and type( l ) == "table" then
+		width = (l[3] or 0) - (l[1] or 0)
+	elseif ok and type( l ) == "number" and type( r ) == "number" then
+		width = r - l
+	end
+	local left = width + 16
+	local top = (CoD.CoD9Button.Height - small) / 2
+	if CoD.BFR.AddNewTag ~= nil then
+		CoD.BFR.AddNewTag( button, left, top, small )
+	else
+		CoD.BFR.AddText( button, "NEW", left, left + 60, top, CoD.fonts.ExtraSmall, small, CoD.BOIIOrange )
+	end
 end
 
 -- Play: the main rooms, then All Rooms.
