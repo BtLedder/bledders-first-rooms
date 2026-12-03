@@ -213,9 +213,10 @@ function doPost(e) {
     try {
       const after = records_(runsTab_())[k];
 
-      // (Someone else's record taken, or the same team pushing its own: feedTaken_ tells them apart.)
-      if (before && after && after.round === run.round && after.ms === run.ms && after.names === run.names &&
-          (before.names !== after.names || before.round !== after.round || before.ms !== after.ms)) {
+      // (Someone else's record taken, the same team pushing its own, or the first record there at all:
+      // feedTaken_ tells them apart. The user, 2026-12-02: the feed says whenever anyone gets a record.)
+      if (after && after.round === run.round && after.ms === run.ms && after.names === run.names &&
+          (!before || before.names !== after.names || before.round !== after.round || before.ms !== after.ms)) {
         taken = { before: before, after: after };
       }
     } catch (err) {
@@ -1720,6 +1721,22 @@ const feedNames_ = (names) => String(names).split(/[|\/]/).map((n) => n.trim()).
 
 function feedTaken_(before, after) {
   const players = after.players + 'P';
+
+  // (No record there before: they placed it. No pings: nobody lost one.)
+  if (!before) {
+    const team = String(after.names).replace(/[|\/]/g, ' / ');
+    feedPost_({
+      embeds: [{
+        title: '🏁 ' + feedEsc_(after.roomName) + ' / ' + feedEsc_(after.zone) + '  ·  ' + players,
+        url: DISCORD_PAGE,
+        color: parseInt(GOLD.slice(1), 16),
+        description: '**' + feedEsc_(team) + '** placed the record with **Round ' + after.round + '**.' +
+          (after.pending ? '\n⏳ Unverified until its film arrives.' : ''),
+      }],
+    });
+    return;
+  }
+
   const was = feedNames_(before.names);
   const winners = feedNames_(after.names).map((n) => n.toLowerCase());
 
