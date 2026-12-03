@@ -72,7 +72,8 @@ wh_init()
     level.fr_spawn_grating  = 1;     // spawns found on the grating floors (a player trace, not a bullet's)
     level.wh_barrier        = 1;     // 1 = instant death barrier
     level.wh_room_zone      = "zone_pow_warehouse";
-    level.wh_hole_z         = -760;  // lower than this is down the lava pit (the stairs by the power door are at -750)
+    level.wh_hole_z         = -760;  // lower than this, outside the room's walls, is down the lava pit (the stairs by the power door are at -750)
+    level.wh_pit_z          = -1500; // inside them: you fall to the bottom first (landing there, or this low if there's no floor)
     level.wh_split_x        = 11060; // the M14 platform: west of the lava jump's middle...
     level.wh_split_z        = -450;  // ...and above this (the hanging catwalk, -534, is the Olympia side's)
     level.wh_routes         = 1;     // 1 = the room's own routes (ROUTES); 0 = the game's alone
@@ -489,6 +490,29 @@ wh_main()
 
     level.fr_traverse_gate = ::wh_traverse_gate;
     level.fr_drop_spot_func = ::wh_drop_spot;
+
+    // No Tombstone: TranZit puts its machine on the M14 platform in co-op (solo the game leaves it out).
+    level.wh_perk_fn = maps\mp\zombies\_zm_perks::perk_machine_spawn_init;
+    replacefunc( level.wh_perk_fn, ::wh_perk_machine_spawn_init );
+}
+
+// In place of the game's perk_machine_spawn_init(), as the map loads: the Tombstone machine on the M14
+// platform (10946, 8308) matches no game, so the game never puts it (or its collision) up (the user,
+// 2026-12-02: "gone like how it is in solo").
+wh_perk_machine_spawn_init()
+{
+    disabledetouronce( level.wh_perk_fn );
+    machines = getstructarray( "zm_perk_machine", "targetname" );
+
+    for ( i = 0; i < machines.size; i++ )
+    {
+        m = machines[i];
+
+        if ( isdefined( m.script_noteworthy ) && m.script_noteworthy == "specialty_scavenger" && distance2d( m.origin, ( 10946, 8308, 0 ) ) < 600 )
+            m.script_string = "fr_no_machine";
+    }
+
+    [[ level.wh_perk_fn ]]();
 }
 
 // A zombie starting one of the zone's cut jumps (level.wh_cut_nodes): it doesn't; it's sent again from a
@@ -676,6 +700,15 @@ wh_barrier_guard()
     {
         wait 0.05;
 
+        // (Downed at the bottom of the pit by the fall itself: out onto the floor by the grenades, where
+        // the team can reach you. wh_barrier_kill doesn't hurt you again.)
+        if ( self.sessionstate == "playing" && self maps\mp\zombies\_zm_laststand::player_is_in_laststand() && armed && !level.fr_setup_mode && isdefined( level.wh_pit_spot ) && !is_true( self.wh_pitting ) && self.origin[2] < level.wh_hole_z && wh_in_room_box( self.origin ) )
+        {
+            self wh_barrier_kill( "pit" );
+            armed = 0;
+            continue;
+        }
+
         if ( self.sessionstate != "playing" || self maps\mp\zombies\_zm_laststand::player_is_in_laststand() || self scripts\zm\bfr::fr_photo_safe() || is_true( self.wh_climbing ) )
             continue;
 
@@ -709,9 +742,11 @@ wh_barrier_where()
 {
     self.wh_out_zone = undefined;
 
-    // (Over the pit itself, below the lowest of its rubble (-640): caught falling, before TranZit's own
-    // trigger further down.)
-    if ( self.origin[2] < level.wh_hole_z || ( self.origin[2] < -660 && wh_over_pit( self.origin ) ) )
+    // Down the pit: you fall right down the hole first (the user, 2026-12-02: it caught you at the top,
+    // -660), and TranZit's own lava trigger (transit_falling_death, centred at -1045; wh_insta_kill) or
+    // this, just above it, catches you. (Inside the room's walls nothing else is below -760; outside
+    // them, -760 as before.)
+    if ( self.origin[2] < level.wh_pit_z || ( self.origin[2] < level.wh_hole_z && ( !wh_in_room_box( self.origin ) || self isonground() ) ) )
         return "pit";
 
     if ( self maps\mp\zombies\_zm_zonemgr::entity_in_zone( level.wh_room_zone, 1 ) || wh_in_room_box( self.origin ) )
@@ -785,6 +820,11 @@ wh_insta_kill()
 
     if ( isdefined( level.wh_pit_spot ) )
     {
+        // (All the way down first: the lava trigger's top is well above the bottom, and it caught you
+        // a moment into the fall. The user, 2026-12-02: "fall to the bottom of the lava pit".)
+        for ( i = 0; i < 100 && isdefined( self ) && !self isonground() && self.origin[2] > level.wh_pit_z; i++ )
+            wait 0.05;
+
         if ( !is_true( self.wh_pitting ) )
             self wh_barrier_kill( "pit" );
 
@@ -884,7 +924,8 @@ wh_barrier_kill( where )
         wait 0.05;
     }
 
-    self dodamage( self.health + 1000, self.origin );
+    if ( !self maps\mp\zombies\_zm_laststand::player_is_in_laststand() )
+        self dodamage( self.health + 1000, self.origin );
     wait 0.5;
     self.wh_pitting = undefined;
 
@@ -1306,22 +1347,20 @@ wh_graph_init()
     e.lat = 8;    // (the catwalk below is only 36 wide where a zombie can stand)
     e.name = "down";
     level.wh_down_edge = e;
-    // The lava jump, both ways (Default): the map's own (zm_jump_across_120) took one zombie at a time and
-    // the rest ran round in circles at its start (the user, 2026-12-01; westwards the game never picks it
-    // either), so it's one of the room's own: the same take, as many at once as get there.
-    e = wh_edge( 6, 8, 270, "virt", array( 0 ) );
-    e.from = ( 11020, 8844, -358 );
-    e.yaw = 0;
-    e.takes = array( "jump_across_120" );
-    e.to = ( 11140, 8844, -358 );
-    e.lat = 22;
+    // The lava jump, both ways (Default): the map's own (zm_jump_across_120), one zombie at a time, as the
+    // fourth pass had it. (The fifth pass made it one of the room's own jumps, a crowd at once: the whole
+    // horde followed you over. The user, 2026-12-02: undo it, they split about half and half again, over
+    // the lava and round by the catwalk.) Then (the user, 2026-12-02, later: they ran in circles at the
+    // Olympia side's end of it): no steering to it at all, the game's own chase. It stays in the spot map
+    // only for the costs (who goes for whom, the other ways); a zombie whose way out is the lava jump is
+    // left to the game (wh_route_goal, e.lava).
+    e = wh_edge( 6, 8, 270, "map", array( 0 ) );
+    e.lava = 1;
+    wh_jump( e, ( 11020, 8844, -358 ), ( 11140, 8844, -358 ) );
     e.name = "lava east";
-    e = wh_edge( 8, 6, 270, "virt", array( 0 ) );
-    e.from = ( 11140, 8896, -358 );
-    e.yaw = 180;
-    e.takes = array( "jump_across_120" );
-    e.to = ( 11020, 8896, -358 );
-    e.lat = 22;
+    e = wh_edge( 8, 6, 270, "lava", array( 0 ) );
+    wh_jump( e, ( 11140, 8896, -358 ), ( 11020, 8896, -358 ) );
+    e.lava = 1;
     e.name = "lava west";
     e = wh_edge( 13, 20, 200, "virt", array( 0, 2, 3 ) );    // up the ledge by the power door stairs
     e.from = ( 11725, 8386, -624 );
@@ -1657,11 +1696,28 @@ wh_route_goal( enemy )
         }
     }
 
+    // It picks its way out of this part of the room once and sticks to it while it's still in this part
+    // (the user, 2026-12-02: "pick a path and stick to it"; some turned back and forth a couple of times
+    // between the lava jump and the catwalk as you moved). Only a way far worse than the best now (by
+    // more than 400, about three seconds at a sprint) is given up. The lava jump (the game's chase) counts.
+    if ( isdefined( self.wh_pick ) && isdefined( self.wh_pick_reg ) && self.wh_pick_reg == reg && self.wh_pick != best.id )
+    {
+        cur = level.wh_ge[self.wh_pick];
+
+        if ( cur.on && level.wh_gn[cur.a].reg == reg && t.all.dist[cur.b] < 999999 )
+        {
+            if ( distance( self.origin, level.wh_gn[cur.a].origin ) + cur.cost + t.all.dist[cur.b] < bc + 400 )
+                best = cur;
+        }
+    }
+
+    self.wh_pick = best.id;
+    self.wh_pick_reg = reg;
     e = best;
 
     // A walk straight into the player's part: the game's chase (a spot of the way there is no goal when
-    // they're just the other side of it).
-    if ( e.kind == "walk" && level.wh_gn[e.b].reg == t.reg )
+    // they're just the other side of it). The lava jump: the game's chase too (no steering over it).
+    if ( ( e.kind == "walk" && level.wh_gn[e.b].reg == t.reg ) || is_true( e.lava ) )
     {
         self wh_route_clear();
         return undefined;
