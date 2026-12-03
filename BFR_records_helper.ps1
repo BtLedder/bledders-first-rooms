@@ -120,6 +120,28 @@ if ($Watch) {
 
         try {
             if ((Get-Item -LiteralPath $PSCommandPath).LastWriteTimeUtc -ne $mine) {
+                # (A new version (an update): the new helper starts a new watch. If the new helper isn't
+                # running a little later, this starts it first, then goes.)
+                Start-Sleep -Seconds 20
+                $held = $null
+
+                if ([System.Threading.Mutex]::TryOpenExisting($mutexName, [ref]$held)) {
+                    $held.Dispose()
+                } else {
+                    $result = ''
+
+                    try {
+                        $result = Start-Hidden (Get-ExtraArgs)
+                    } catch {
+                        $result = $_.Exception.Message
+                    }
+
+                    try {
+                        Add-Content -Path $Log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "  watch: the new helper wasn't running after the update: started it ($result)")
+                    } catch {
+                    }
+                }
+
                 exit
             }
         } catch {
@@ -4905,11 +4927,43 @@ function Apply-Update {
         Start-GameAgain
     }
 
+    # (v1.2: the new helper didn't start after the v1.2 update (the user, 2026-12-02): Windows' process
+    # service gave no new PowerShell and nothing checked. Now its answer is checked, it's tried three times,
+    # then started straight from here; and the watch starts it too if it's still not running.)
     if ($restart) {
-        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $line = "`"$ps`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
         $script:mutex.ReleaseMutex()
-        Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $line } | Out-Null
+        $ok = $false
+
+        for ($i = 0; $i -lt 3 -and -not $ok; $i++) {
+            $rv = ''
+
+            try {
+                $rv = "$(Start-Hidden (Get-ExtraArgs))"
+            } catch {
+                $rv = $_.Exception.Message
+            }
+
+            $ok = $rv -eq '0'
+
+            if (-not $ok) {
+                Write-Log "update: the new helper didn't start ($rv)"
+                Start-Sleep -Seconds 1
+            }
+        }
+
+        if (-not $ok) {
+            try {
+                Start-Process -FilePath $PowerShellExe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`"$(Get-ExtraArgs)" -WindowStyle Hidden
+                $ok = $true
+            } catch {
+                Write-Log "update: couldn't start the new helper ($($_.Exception.Message))"
+            }
+        }
+
+        if ($ok) {
+            Write-Log 'update: new helper starting'
+        }
+
         exit
     }
 }
