@@ -3368,7 +3368,7 @@ CoD.BFR.Feed = { width = 400, over = 6, pad = 12, bottom = 144, row = 43, most =
 CoD.BFR.TitleDrop = 40
 CoD.BFR.ListDrop = -9
 CoD.BFR.ButtonDrop = 148
-CoD.BFR.Version = "BETA v1.2"
+CoD.BFR.Version = "BETA v1.2.1"
 
 CoD.BFR.AddFeed = function ( menu, parent )
 	local data = CoD.BFR.LoadRecords()

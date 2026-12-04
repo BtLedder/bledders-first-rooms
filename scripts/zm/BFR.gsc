@@ -204,7 +204,7 @@ init()
 {
     fr_register_challenges();
     precacheshader( "white" );
-    level.fr_version = "BETA v1.2";  // the menu's corner label, and sent with each run
+    level.fr_version = "BETA v1.2.1";  // the menu's corner label, and sent with each run
 
     if ( isdefined( level.fr_mapkey ) && level.fr_mapkey == "prison" )
         level thread fr_mob_bad_ending();
