@@ -12,6 +12,8 @@ installs it for you (UPDATES).
 - `ui`, `ui_mp` the menus (Lua)
 - `BFR_records_helper.ps1` the records helper (world records, clips, updates)
 - `BFR_records_apps_script.gs` the records sheet's Apps Script
+- `rooms.json` the list of rooms: the build writes it into the menu, the records script and helper and
+  mod.zone, and checks the game scripts against it. Adding a room: [docs/ADDING_A_ROOM.md](docs/ADDING_A_ROOM.md)
 - `release` Install.bat, README and the other files that go in the zip
 - `build.ps1` builds the mod (needs OpenAssetTools' Linker).
 - `publish.ps1` builds the zip and puts a version here.

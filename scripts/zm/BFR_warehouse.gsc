@@ -40,6 +40,7 @@ wh_register()
     ch.best_prefix = "wh_best_";
     ch.defaults["zone"] = 0;      // 0 = no zone: all of it
     ch.zone_off_desc = "Both sides, with the lava jump.";
+    ch.desc = "The Power Station room past the power door.";  // (the in-game Room page's line under its name)
     ch.zones = [];
     ch.zones[0] = scripts\zm\bfr::fr_add_zone( "M14 Side", "The M14 platform.", "warehouse/splits_zone_a.txt", "wh_a_best_" );
     ch.zones[1] = scripts\zm\bfr::fr_add_zone( "Olympia Side", "The catwalks and the floor below, with the Olympia.", "warehouse/splits_zone_b.txt", "wh_b_best_" );

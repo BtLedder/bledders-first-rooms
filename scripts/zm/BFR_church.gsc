@@ -175,6 +175,7 @@ ch_register()
     ch.best_prefix = "ch_best_";
     ch.defaults["zone"] = 0;      // 0 = no zone: the whole church
     ch.zone_off_desc = "Both sides and upstairs.";
+    ch.desc = "The church where Vulture Aid was.";  // (the in-game Room page's line under its name)
     ch.zones = [];
     ch.zones[0] = scripts\zm\bfr::fr_add_zone( "M14 Side", "M14 side, by Vulture Aid.", "church/splits_zone_a.txt", "ch_a_best_" );
     ch.zones[1] = scripts\zm\bfr::fr_add_zone( "Olympia Side", "Olympia side and upstairs.", "church/splits_zone_b.txt", "ch_b_best_" );

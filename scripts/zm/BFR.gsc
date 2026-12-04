@@ -8189,6 +8189,10 @@ fr_item( label, type, key, desc, section )
 
 fr_challenge_desc( ch )
 {
+    // (A room registered in its own script sets its own: ch.desc. BFR.gsc is at the game's limit.)
+    if ( isdefined( ch.desc ) )
+        return ch.desc;
+
     if ( ch.id == "shaft" )
         return "The hallway below the freight elevator, with Jug.";
 

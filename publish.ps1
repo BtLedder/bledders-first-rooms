@@ -1,10 +1,11 @@
 ﻿# Puts a BFR version on GitHub: the release zip (what Install.bat comes in) as a GitHub Release, and the
-# source as the repository. The in-game updater (BFR_records_helper.ps1, "Updates") reads that repository's
-# latest release, so the repository has to be public.
+# source as the repository. This folder is a clone of the repository (git pull brings in merged pull
+# requests). The in-game updater (BFR_records_helper.ps1, "Updates") reads that repository's latest
+# release, so the repository has to be public.
 #
 # Needs GitHub CLI (gh), signed in once:  gh auth login --web
 # Then:  powershell -NoProfile -ExecutionPolicy Bypass -File publish.ps1 [-Repo bledders-first-rooms] [-DryRun]
-# -DryRun: builds the zip and the repository folder, nothing sent.
+# -DryRun: builds the zip and commits the version here, nothing sent.
 #
 # The version is mod.json's ("BETA v1.17" -> tag v1.17). The notes are the changelog file next to this
 # ("BFR_Beta_v<n> changelog*.txt").
@@ -30,6 +31,13 @@ if (-not $DryRun) {
 }
 $full = "$owner/$Repo"
 Write-Host "Publishing $version as $tag to github.com/$full"
+
+# 0. Anything merged on GitHub since (a pull request) comes in first, so it's in this build and the push
+# below isn't turned away. (This folder is a clone of the repository: git pull, as by hand.)
+if (-not $DryRun) {
+    & git -C $Src pull --ff-only origin main | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'git pull failed (see above): sort it out here, then publish again.' }
+}
 
 # 1. The helper checks this repository for updates.
 $helper = Join-Path $Src 'BFR_records_helper.ps1'
@@ -65,69 +73,28 @@ try {
 }
 Write-Host ("Zip: {0} ({1:N0} bytes)" -f $zipPath, (Get-Item $zipPath).Length)
 
-# 4. The repository: the source, without the game's own files (the old CIA/CDC models' assets in chars\; the
-# decompiled stock menus) or the test logs.
-$git = Join-Path $Src 'github'
-if (-not (Test-Path (Join-Path $git '.git'))) {
-    New-Item -ItemType Directory -Force $git | Out-Null
-    & git -C $git init -b main | Out-Host
-}
-Get-ChildItem $git -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
-foreach ($d in 'scripts', 'ui', 'ui_mp', 'images', 'materials', 'vision', 'zone_source') {
-    Copy-Item (Join-Path $Src $d) (Join-Path $git $d) -Recurse
-}
-foreach ($f in 'build.ps1', 'build.bat', 'test.bat', 'mod.json', 'bfr_keybinds.cfg', 'bfr_lan.ps1', 'BFR_records_helper.ps1', 'BFR_records_apps_script.gs', 'publish.ps1') {
-    if (Test-Path (Join-Path $Src $f)) { Copy-Item (Join-Path $Src $f) $git }
-}
-New-Item -ItemType Directory -Force (Join-Path $git 'release'), (Join-Path $git 'tools') | Out-Null
+# 4. The repository: this folder is a clone of it (.gitignore leaves out what's only kept here: backups,
+# chars, dist, the release vX folders, the changelogs). The release folder's files go in as release\ (not
+# mod.*, the helper or the textures: those are built), then whatever changed is committed as this version.
+$repoRelease = Join-Path $Src 'release'
+Remove-Item -Recurse -Force $repoRelease -ErrorAction SilentlyContinue
 Get-ChildItem $rel -Recurse -File | Where-Object { $_.Name -notlike 'mod.*' -and $_.Name -ne 'BFR_records_helper.ps1' -and $_.Extension -ne '.iwi' } | ForEach-Object {
-    $to = Join-Path (Join-Path $git 'release') $_.FullName.Substring($rel.Length + 1)
+    $to = Join-Path $repoRelease $_.FullName.Substring($rel.Length + 1)
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     Copy-Item $_.FullName $to
 }
-Copy-Item (Join-Path $Src 'tools\collect_chars.py') (Join-Path $git 'tools') -ErrorAction SilentlyContinue
-[IO.File]::WriteAllText((Join-Path $git '.gitignore'), "chars/`r`ndist/`r`n*.log`r`n")
-$readme = @"
-# Bledder's First Rooms (BFR)
-
-A Plutonium Black Ops II Zombies mod: first-room challenges with their own rules, splits, personal bests,
-world records, Theater clips (BFR TV) and more.
-
-**Download:** the latest zip is under [Releases](../../releases/latest). Extract it and run Install.bat
-(close Plutonium first). From BETA v1.17 on, the game's main menu tells you when there's a new version and
-installs it for you (UPDATES).
-
-## Source
-- ``scripts/zm`` the game scripts (BFR.gsc, BFR_church.gsc, BFR_look.csc)
-- ``ui``, ``ui_mp`` the menus (Lua)
-- ``BFR_records_helper.ps1`` the records helper (world records, clips, updates)
-- ``BFR_records_apps_script.gs`` the records sheet's Apps Script
-- ``release`` Install.bat, README and the other files that go in the zip
-- ``build.ps1`` builds the mod (needs OpenAssetTools' Linker).
-- ``publish.ps1`` builds the zip and puts a version here.
-"@
-[IO.File]::WriteAllText((Join-Path $git 'README.md'), $readme)
-& git -C $git add -A | Out-Host
-& git -C $git -c user.name="$owner" -c user.email="$owner@users.noreply.github.com" commit -q -m "$version" | Out-Host
+& git -C $Src add -A | Out-Host
+# (Nothing changed since the last commit: git says so and the version goes up as it is.)
+& git -C $Src -c user.name="$owner" -c user.email="$owner@users.noreply.github.com" commit -q -m "$version" | Out-Host
 
 if ($DryRun) {
-    Write-Host "Dry run: nothing sent. Repository folder: $git"
+    Write-Host "Dry run: nothing sent. Committed here (undo with  git reset HEAD~1  if you don't want it)."
     exit
 }
 
-# 5. Up to GitHub: the repository (made the first time), then the release with the zip.
-# (Not there yet the first time: gh says so on its error output, which Windows PowerShell would turn into a
-# stopping error under 'Stop'. Asked with errors allowed, and only its exit code looked at.)
-$ErrorActionPreference = 'Continue'
-& $gh repo view $full 2>&1 | Out-Null
-$exists = $LASTEXITCODE -eq 0
-$ErrorActionPreference = 'Stop'
-if (-not $exists) {
-    & $gh repo create $full --public --description "Bledder's First Rooms: a Plutonium BO2 Zombies mod" --source $git --remote origin --push | Out-Host
-} else {
-    if (-not (& git -C $git remote)) { & git -C $git remote add origin "https://github.com/$full.git" }
-    & git -C $git push -u origin main | Out-Host
-}
+# 5. Up to GitHub: the repository, then the release with the zip.
+& git -C $Src push origin main | Out-Host
+if ($LASTEXITCODE -ne 0) { throw 'git push was turned away: run  git pull  here, then publish again.' }
 $notes = Get-ChildItem $Src -Filter "BFR_Beta_v$number changelog*.txt" | Select-Object -First 1
 $ghArgs = @('release', 'create', $tag, $zipPath, '--repo', $full, '--title', $version)
 if ($notes) { $ghArgs += @('--notes-file', $notes.FullName) } else { $ghArgs += @('--notes', $version) }
