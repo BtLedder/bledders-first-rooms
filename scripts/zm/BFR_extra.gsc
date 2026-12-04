@@ -95,6 +95,10 @@ ex_room()
     if ( !isdefined( level.fr_ch ) || !isdefined( level.fr_zone ) || is_true( level.fr_setup_mode ) )
         return;
 
+    // Warehouse and Corridor: the grenades buy without looking right at them (ex_nade_no_look).
+    if ( ( level.fr_ch.id == "warehouse" || level.fr_ch.id == "corridor" ) && getdvar( "bfr_nade_look" ) != "1" )
+        level thread ex_nade_no_look();
+
     // Green House, Default and House Only: zombies in the house go for someone on their own floor
     // (gh_closest_player). Console "set gh_pull_fix 0" before the map loads: the game's own way.
     if ( level.fr_ch.id == "driveway" && level.fr_zone <= 1 && getdvar( "gh_pull_fix" ) != "0" && !isdefined( level.closest_player_override ) )
@@ -369,4 +373,29 @@ ex_outside_pick( players )
     }
 
     return cur;
+}
+
+// ------------------------------------------------------------------
+//  Grenades: no looking right at them (v1.2.1)
+// ------------------------------------------------------------------
+
+// The grenades' buy area (reach 96: 48 out from the wall, centred on the chalk) also needs you to look at
+// its middle, the chalk itself (the game's look-at). The Warehouse's and the Corridor's chalk sit low on
+// their wall (46-56 up, the Garage's 63): up close you have to look well down at it, and the prompt only
+// shows once your aim crosses it (the user, 2026-12-04: "if you're too close, you can't buy them, or the
+// prompt is kind of delayed"). Here the buy area alone counts. (The Warehouse's front-only checks still
+// stop a buy through the wall.) Console "set bfr_nade_look 1" before the map loads: as before, for
+// comparing. Each player's trigger is built from the stub as they come near, so it's set on the stub
+// (and again if the grenades are put up again).
+ex_nade_no_look()
+{
+    level endon( "end_game" );
+
+    for ( ;; )
+    {
+        if ( isdefined( level.fr_wallbuys ) && isdefined( level.fr_wallbuys["nades"] ) && isdefined( level.fr_wallbuys["nades"].stub ) )
+            level.fr_wallbuys["nades"].stub.require_look_at = 0;
+
+        wait 1;
+    }
 }
