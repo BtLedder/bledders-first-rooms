@@ -425,16 +425,6 @@ wh_init()
         level.enemy_location_override_func = ::wh_goal;
         level.closest_player_override = ::wh_closest_player;
         level thread wh_route_tick();
-
-        // Up on a railing or in the air: zombies go to the walkable spot nearest you (wh_reach_spot), and
-        // your breadcrumbs are walkable spots too (v1.2.1). (Console "set wh_reach_fix 0" before the map
-        // loads: the game's own way, for comparing.)
-        if ( getdvar( "wh_reach_fix" ) != "0" )
-        {
-            level.wh_reach_fix = 1;
-            level.custom_breadcrumb_store_func = ::wh_store_crumbs;
-        }
-
         level thread wh_vj_watch();
     }
 
@@ -1628,116 +1618,7 @@ wh_goal( zombie, enemy )
     if ( isdefined( g ) )
         return g;
 
-    // The game's chase: to where you are, unless that's off their paths (wh_reach_spot).
-    if ( is_true( level.wh_reach_fix ) )
-    {
-        spot = wh_reach_spot( enemy );
-
-        if ( distancesquared( spot, enemy.origin ) > 1 )
-            return spot;
-    }
-
     return goal;
-}
-
-// ------------------------------------------------------------------
-//  Off the zombies' paths (v1.2.1; the user, 2026-12-04: on the first flight of stairs up from the
-//  Olympia's floor, against the railing, zombies ran off down the power door stairs towards the ledge,
-//  then came back). Given a goal they can't path to (you up against or on the railing, in the air), the
-//  game's zombies give up on you (bad_path) and go to your breadcrumbs, which are right where you were,
-//  just as unreachable, and then to your respawn spot, down the power door stairs; a moment later they
-//  look for you again and come back. The Church's fix (ch_reach_spot): send them to the path node nearest
-//  you, in your part of the room, instead.
-// ------------------------------------------------------------------
-
-// Where zombies should run for a player: the player's own spot if they're standing on the zombies' paths
-// (on the ground, a path node within 48 at their height), else the path node nearest them that's level
-// with them or below (not more than 120 down), in the part of the room they're in (wh_region: so never
-// the floor under the stairs). Worked out at most every 0.2 s per player.
-wh_reach_spot( player )
-{
-    if ( isdefined( player.wh_reach_time ) && gettime() - player.wh_reach_time < 200 && isdefined( player.wh_reach ) )
-        return player.wh_reach;
-
-    player.wh_reach_time = gettime();
-    player.wh_reach = player.origin;
-
-    if ( player isonground() )
-    {
-        nodes = getanynodearray( player.origin, 48 );
-
-        for ( i = 0; i < nodes.size; i++ )
-        {
-            if ( abs( nodes[i].origin[2] - player.origin[2] ) < 20 )
-                return player.wh_reach;
-        }
-    }
-
-    nodes = wh_nodes_near( player, 1 );
-    best = undefined;
-
-    for ( i = 0; i < nodes.size; i++ )
-    {
-        if ( !isdefined( best ) || distancesquared( nodes[i].origin, player.origin ) < distancesquared( best.origin, player.origin ) )
-            best = nodes[i];
-    }
-
-    if ( isdefined( best ) )
-        player.wh_reach = best.origin;
-
-    return player.wh_reach;
-}
-
-// The path nodes within 200 of a player, level with them or up to 120 under them, in the part of the room
-// they're in (where they last stood, if they're in the air). With any 1: if none is in their part, any
-// of them not more than 60 under them (a spot between two parts, the foot of the stairs).
-wh_nodes_near( player, any )
-{
-    nodes = getanynodearray( player.origin, 200 );
-    ok = [];
-    near = [];
-
-    for ( i = 0; i < nodes.size; i++ )
-    {
-        dz = player.origin[2] - nodes[i].origin[2];
-
-        if ( dz < -20 || dz > 120 )
-            continue;
-
-        reg = wh_region( nodes[i].origin );
-
-        if ( isdefined( player.wh_reg ) && isdefined( reg ) && reg == player.wh_reg )
-            ok[ok.size] = nodes[i];
-        else if ( dz <= 60 )
-            near[near.size] = nodes[i];
-    }
-
-    if ( ok.size == 0 && is_true( any ) )
-        return near;
-
-    return ok;
-}
-
-// The player's breadcrumbs (where the game sends zombies that can't path to the player; when every one
-// fails, they run to your respawn spot). The game's own are spots right where you were, up on the railing
-// or in mid-air too. These are the walkable spot for you now and the path nodes nearest you in your part
-// of the room. (The game asks every 0.1 s whether to store one; this stores the list itself and returns 0,
-// as the Church's ch_store_crumbs.)
-wh_store_crumbs( store )
-{
-    if ( !store || isdefined( self.wh_last_crumb ) && distancesquared( self.origin, self.wh_last_crumb ) < 576 )
-        return 0;
-
-    self.wh_last_crumb = self.origin;
-    crumbs = [];
-    crumbs[0] = wh_reach_spot( self );
-    nodes = wh_nodes_near( self, 1 );
-
-    for ( i = 0; i < nodes.size && crumbs.size < 10; i++ )
-        crumbs[crumbs.size] = nodes[i].origin;
-
-    self.zombie_breadcrumbs = crumbs;
-    return 0;
 }
 
 wh_route_goal( enemy )
