@@ -12,6 +12,10 @@ Braeden owns the project and is new to git and websites: explain things plainly,
   `C:\Users\btled\AppData\Local\Plutonium\storage\t6\BFR mod source`, a git clone of
   BtLedder/bledders-first-rooms (branch `main`). Changes made in cloud Claude sessions arrive as pull
   requests; once merged, `git pull` in this folder brings them in.
+- Staying up to date is automatic: `test.bat` and `publish.ps1` run `git pull` first, and a
+  SessionStart hook (`.claude/settings.json`) pulls `main` when a Claude Code session starts. If the hook
+  says the pull failed or lists uncommitted changes, tell Braeden before building or editing, and offer
+  to commit or set those changes aside first. Never discard them without asking.
 - `test.bat` builds a test copy into Plutonium's `mods\zm_bfr` (`test.bat scripts` only copies the
   scripts). Braeden tests in game with the LAN shortcut. Nothing is tested until Braeden has played it.
 - `publish.ps1` pulls, builds the release zip, commits the version and pushes, and makes the GitHub

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$(git branch --show-current 2>/dev/null)\" = main ]; then git pull --ff-only -q >/dev/null 2>&1 && echo 'Pulled the latest main from GitHub.' || echo 'git pull did not work (offline or local changes in the way): tell Braeden before building.'; if [ -n \"$(git status --porcelain 2>/dev/null)\" ]; then echo 'This folder has changes that are not committed yet:'; git status --short; fi; fi; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
