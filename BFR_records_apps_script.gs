@@ -269,6 +269,11 @@ function doGet(e) {
     return text_(discordOf_(String(e.parameter.discordof)));
   }
 
+  // (The BFR website: the records page's data as JSON, for its own records page.)
+  if (e && e.parameter && e.parameter.format === 'json') {
+    return pageJson_();
+  }
+
   // (A browser opening the link sends no run: it gets the records page.)
   if (!e || !e.parameter || !e.parameter.room) {
     return page_();
@@ -2982,6 +2987,28 @@ function page_() {
   return HtmlService.createHtmlOutput(PAGE_HTML.replace('/*__DATA__*/null', () => json))
     .setTitle('BFR World Records')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// The records page's data as JSON, for the BFR website (it fetches link?format=json). Kept for a minute,
+// so a busy site doesn't read the sheet and Drive on every visit. (Google lets any site read a web app's
+// text output, so no extra setup is needed for the website to fetch it.)
+const PAGE_JSON_SECS = 60;
+
+function pageJson_() {
+  const cache = CacheService.getScriptCache();
+  let json = cache.get('page_json');
+
+  if (!json) {
+    json = JSON.stringify(pageData_());
+
+    // (A cache entry holds up to 100 KB: bigger, and it's worked out every time.)
+    try {
+      cache.put('page_json', json, PAGE_JSON_SECS);
+    } catch (err) {
+    }
+  }
+
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
 // The records for the page: each map with its rooms, each room's rows (its own one, its Default,

@@ -15,3 +15,6 @@ installs it for you (UPDATES).
 - `release` Install.bat, README and the other files that go in the zip
 - `build.ps1` builds the mod (needs OpenAssetTools' Linker).
 - `publish.ps1` builds the zip and puts a version here.
+- `site` the BFR website (home, download, rooms, records), published by GitHub Pages. Its records come from
+  the Apps Script's `?format=json`; its settings are in `site/assets/config.js`. Preview with made-up records:
+  open any page with `?demo` on the end.

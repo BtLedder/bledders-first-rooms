@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download BFR</title>
+<meta name="description" content="Download Bledder's First Rooms and install it on Plutonium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.release {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px;
+}
+.release .v { font: 700 28px/1 Oswald, sans-serif; text-transform: uppercase; }
+.release .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.release .actions { margin: 0 0 0 auto; }
+@media (max-width: 560px) { .release .actions { margin: 0; width: 100%; } .release .btn { flex: 1; } }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+details summary { cursor: pointer; font-weight: 600; }
+details p, details ul { color: var(--muted); font-size: 14px; }
+.notes { white-space: pre-wrap; color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="./"><b>BFR</b> Bledder's First Rooms</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./">Home</a>
+    <a href="download.html" aria-current="page">Download</a>
+    <a href="rooms.html">Rooms</a>
+    <a href="records.html">Records</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Download</div>
+    <h1>Get the mod</h1>
+    <p class="lede">For Black Ops II Zombies on Plutonium, on Windows. Once it's installed, the game's main menu
+      tells you about new versions and installs them for you.</p>
+
+    <div class="release">
+      <div>
+        <div class="v" id="ver">Latest version</div>
+        <div class="meta" id="meta">From GitHub Releases</div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" id="zip" href="https://github.com/BtLedder/bledders-first-rooms/releases/latest">Download zip</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <ol class="steps">
+      <li><b>Close Plutonium</b><span>Fully close it, so the install can copy the mod's files.</span></li>
+      <li><b>Extract the whole zip</b><span>Into any folder.</span></li>
+      <li><b>Double-click Install.bat</b><span>If Windows asks whether to run it, choose Run (or More info, then Run anyway).
+        It installs the mod, turns on saving for your records and settings, and makes the "BFR Zombies (LAN)" shortcut.</span></li>
+      <li><b>Play</b><span>When it says ALL SET, start Plutonium, launch Black Ops II Zombies, open Mods and load
+        "Bledder's First Rooms". Press PLAY in the main menu and pick a room.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <details>
+      <summary>Opening the BFR menu in a game</summary>
+      <p>Your Tactical Grenade key, D-pad left on a controller, or type <code>.m</code> in chat. Always restart from the
+        BFR menu, not the console, so your records save and your Theater films stay good.</p>
+    </details>
+    <details>
+      <summary>What counts as a world record</summary>
+      <p>At game over the mod sends your run to the records sheet if every setting was the room's default all game.
+        A run has to get past the round it started on: past round 10, or past round 15 for 3 and 4 players.</p>
+    </details>
+    <details>
+      <summary>Manual install</summary>
+      <p>Copy the <code>zm_bfr</code> folder from "BFR files" into <span class="path">%LOCALAPPDATA%\Plutonium\storage\t6\mods</span>,
+        and <code>bfr_keybinds.cfg</code> into that zm_bfr folder. To keep records and settings after closing the game, add
+        <code>seta scr_allowFileIo "1"</code> to <span class="path">storage\t6\players\plutonium_zm.cfg</span>.</p>
+    </details>
+    <details>
+      <summary>Uninstall</summary>
+      <p>Close Plutonium, then double-click Uninstall.bat in the "BFR files" folder. It asks before deleting your personal bests and settings.</p>
+    </details>
+    <details id="notesWrap" hidden>
+      <summary>What's new in this version</summary>
+      <p class="notes" id="notes"></p>
+    </details>
+  </section>
+  <p class="note">The full README comes in the zip. Older versions are on <a href="https://github.com/BtLedder/bledders-first-rooms/releases">GitHub</a>.</p>
+</main>
+
+<footer class="site-foot">
+  Bledder's First Rooms is a fan-made mod for Plutonium. Not affiliated with Activision or Treyarch.
+  · <a href="https://github.com/BtLedder/bledders-first-rooms">Source on GitHub</a>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+BFR.loadRelease().then(function (r) {
+  document.getElementById('ver').textContent = r.name;
+  var mb = r.size ? ' · ' + (r.size / 1048576).toFixed(1) + ' MB' : '';
+  document.getElementById('meta').textContent = 'Released ' + BFR.day(r.date) + mb;
+  if (r.zip) { document.getElementById('zip').href = r.zip; }
+  if (r.notes && r.notes.trim() !== r.name) {
+    document.getElementById('notes').textContent = r.notes;
+    document.getElementById('notesWrap').hidden = false;
+  }
+}).catch(function () { /* The button still goes to the releases page. */ });
+</script>
+</body>
+</html>
