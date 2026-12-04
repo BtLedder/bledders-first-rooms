@@ -63,6 +63,10 @@ function Sync-Version {
 
 Sync-Version
 
+# The rooms: rooms.json written into the main menu, the records script, the records helper and mod.zone,
+# and checked against the game scripts. A problem stops the build (tools\rooms.ps1 says what).
+& (Join-Path $Src 'tools\rooms.ps1')
+
 # The menu's scripts, loose in the mod folder (a test build).
 function Copy-Scripts {
     Remove-Item -Recurse -Force $Loose -ErrorAction SilentlyContinue

@@ -76,7 +76,7 @@ Get-ChildItem $git -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -R
 foreach ($d in 'scripts', 'ui', 'ui_mp', 'images', 'materials', 'vision', 'zone_source') {
     Copy-Item (Join-Path $Src $d) (Join-Path $git $d) -Recurse
 }
-foreach ($f in 'build.ps1', 'build.bat', 'test.bat', 'mod.json', 'bfr_keybinds.cfg', 'bfr_lan.ps1', 'BFR_records_helper.ps1', 'BFR_records_apps_script.gs', 'publish.ps1') {
+foreach ($f in 'build.ps1', 'build.bat', 'test.bat', 'mod.json', 'rooms.json', 'bfr_keybinds.cfg', 'bfr_lan.ps1', 'BFR_records_helper.ps1', 'BFR_records_apps_script.gs', 'publish.ps1') {
     if (Test-Path (Join-Path $Src $f)) { Copy-Item (Join-Path $Src $f) $git }
 }
 New-Item -ItemType Directory -Force (Join-Path $git 'release'), (Join-Path $git 'tools') | Out-Null
@@ -86,6 +86,8 @@ Get-ChildItem $rel -Recurse -File | Where-Object { $_.Name -notlike 'mod.*' -and
     Copy-Item $_.FullName $to
 }
 Copy-Item (Join-Path $Src 'tools\collect_chars.py') (Join-Path $git 'tools') -ErrorAction SilentlyContinue
+Copy-Item (Join-Path $Src 'tools\rooms.ps1') (Join-Path $git 'tools')
+if (Test-Path (Join-Path $Src 'docs')) { Copy-Item (Join-Path $Src 'docs') (Join-Path $git 'docs') -Recurse }
 [IO.File]::WriteAllText((Join-Path $git '.gitignore'), "chars/`r`ndist/`r`n*.log`r`n")
 $readme = @"
 # Bledder's First Rooms (BFR)
@@ -102,11 +104,20 @@ installs it for you (UPDATES).
 - ``ui``, ``ui_mp`` the menus (Lua)
 - ``BFR_records_helper.ps1`` the records helper (world records, clips, updates)
 - ``BFR_records_apps_script.gs`` the records sheet's Apps Script
+- ``rooms.json`` the list of rooms: the build writes it into the menu, the records script and helper and
+  mod.zone, and checks the game scripts against it. Adding a room: [docs/ADDING_A_ROOM.md](docs/ADDING_A_ROOM.md)
 - ``release`` Install.bat, README and the other files that go in the zip
 - ``build.ps1`` builds the mod (needs OpenAssetTools' Linker).
 - ``publish.ps1`` builds the zip and puts a version here.
 "@
 [IO.File]::WriteAllText((Join-Path $git 'README.md'), $readme)
+# (Anything committed on GitHub itself since the last version, such as a merged pull request, goes under
+# this version, so the push below doesn't get turned away. This folder's files are still what goes up:
+# copy a pull request's changes in here before publishing, or this version puts them back as they were.)
+if (-not $DryRun -and (& git -C $git remote)) {
+    & git -C $git fetch -q origin main | Out-Host
+    & git -C $git reset -q --soft FETCH_HEAD | Out-Host
+}
 & git -C $git add -A | Out-Host
 & git -C $git -c user.name="$owner" -c user.email="$owner@users.noreply.github.com" commit -q -m "$version" | Out-Host
 

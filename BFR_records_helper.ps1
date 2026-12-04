@@ -1591,6 +1591,7 @@ $BoardTime = ''
 $BoardFetches = 0
 
 # Each room's zones' splits files, as BFR.gsc's ch.splits_file / fr_add_zone have them.
+# rooms.json begin: PBFiles (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 $PBFiles = @{
     'shaft|Default' = 'shaft\splits.txt'
     'topbarn|Default' = 'topbarn\splits.txt'
@@ -1627,6 +1628,7 @@ $PBFiles = @{
     'driveway|House Only' = 'driveway\splits_zone_a.txt'
     'driveway|Driveway' = 'driveway\splits_zone_b.txt'
 }
+# rooms.json end: PBFiles
 
 # The personal best rounds for 1-4 players ('false' for none), the best of the two places the game
 # keeps the files (the loose script's and the mod's).
@@ -2269,6 +2271,7 @@ $EveryoneEvery = [TimeSpan]::FromMinutes(2)
 $EveryoneOnline = $null
 $ClipNamePattern = '^[A-Za-z0-9_]+$'
 
+# rooms.json begin: RoomNames (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 $RoomNames = @{
     shaft = @('Shaft', @('Default'))
     topbarn = @('Top Barn', @('Default'))
@@ -2283,6 +2286,7 @@ $RoomNames = @{
     yellowhouse = @('Yellow House', @('Default', 'Whole House'))
     driveway = @('Green House', @('Default', 'House Only', 'Driveway'))
 }
+# rooms.json end: RoomNames
 $MapNames = @{
     zm_transit = 'TranZit'; zm_highrise = 'Die Rise'; zm_buried = 'Buried'; zm_prison = 'Mob of the Dead'
     zm_nuked = 'Nuketown'; zm_tomb = 'Origins'

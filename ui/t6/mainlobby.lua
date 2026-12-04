@@ -1669,6 +1669,7 @@ end
 
 CoD.BFR.RecordsURL = "https://script.google.com/macros/s/AKfycbw13-FkHmbY6iU6sDReNgqvUWrh_cK68jHlwQuzk-E7NcP3XA-Y57Ff1b6crH-xD5KT0w/exec"
 
+-- rooms.json begin: Rooms (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 CoD.BFR.Rooms = {
 	{ id = "shaft", zones = "Default", image = "bfr_shaft_list", listImage = "bfr_shaft_list", zoneImages = { "bfr_shaft_default" }, name = "SHAFT", mapkey = "dierise", map = "zm_highrise", loc = "rooftop", group = "zclassic", gametype = "zclassic", desc = "The hallway at the bottom of the spawn elevator. Six open windows, Olympia wallbuy and Jug." },
 	{ id = "topbarn", zones = "Default", image = "bfr_topbarn_list", listImage = "bfr_topbarn_list", zoneImages = { "bfr_topbarn_default" }, name = "TOP BARN", mapkey = "farm", map = "zm_transit", loc = "farm", group = "zsurvival", gametype = "zstandard", desc = "The barn's second floor on Farm. Olympia wallbuy." },
@@ -1683,12 +1684,15 @@ CoD.BFR.Rooms = {
 	{ id = "yellowhouse", zones = "Default, Whole House", image = "bfr_yellowhouse_list", listImage = "bfr_yellowhouse_list", zoneImages = { "bfr_yellowhouse_default", "bfr_yellowhouse_whole" }, name = "YELLOW HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy.\n\nRemember to shoot down the bike." },
 	{ id = "driveway", zones = "Default, House Only, Driveway", image = "bfr_driveway_list", listImage = "bfr_driveway_list", zoneImages = { "bfr_driveway_default", "bfr_driveway_house", "bfr_driveway_driveway" }, name = "GREEN HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "The driveway, garage, living room, and bedroom with a dropdown spot on the balcony. M14 wallbuy and nades." }
 }
+-- rooms.json end: Rooms
 
 -- zones: as BFR.gsc's fr_add_zone names them, Default first.
 -- image: the picture shown while a room is highlighted: the room's own (a "bfr_" material in mod.ff, its
 -- Default zone's, with faded edges: bfr_<room>_menu), or for now the game's own picture of its map and start location, from Custom Games.
 -- zoneImages: the room's own picture for each zone, in the zones' order, shown in the lobby.
+-- rooms.json begin: MainRooms (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 CoD.BFR.MainRooms = { "shaft", "topbarn", "diner", "garage", "warehouse", "corridor", "candy", "cellblock", "cdstreet", "yellowhouse", "driveway", "church" }
+-- rooms.json end: MainRooms
 
 -- The maps in the games' order (as the in-game All Rooms folder).
 CoD.BFR.Maps = {
@@ -2331,20 +2335,22 @@ end
 -- set). magicSetting: Power shows for the magic setting (Top Barn). powerLabel: Power shows, with
 -- powerHint. zoneHealth / zoneWalkers / noPower / coop: by zone number (0 = Default). (Since 2026-11-20:
 -- walkers are on only in the bigger rooms and zones, as BFR.gsc's defaults; v1.18: on but for the user's list.)
+-- rooms.json begin: RoomSettings (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 CoD.BFR.RoomSettings = {
 	shaft = { round = 10, health = 250, walkers = 0 },
 	topbarn = { round = -1, health = 100, walkers = 0, magic = 0, magicSetting = true },
 	corridor = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0 }, power = 0, powerLabel = "POWER", powerHint = "The Double Tap elevator.", zoneHealth = { [1] = 250, [2] = 150 }, noPower = { [1] = true } },
 	candy = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [4] = 0 }, zoneHealth = { [1] = 150, [2] = 150 }, coop = { [4] = true } },
+	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [3] = 0 }, zoneHealth = { [2] = 150 }, coop = { [3] = true } },
 	diner = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap where Speed Cola was.", noPower = { [1] = true } },
 	garage = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
 	warehouse = { round = -1, health = 100, walkers = 0, zoneHealth = { [1] = 100, [2] = 100, [3] = 100 }, coop = { [3] = true } },
 	cellblock = { round = -1, health = 100, walkers = 1 },
-	church = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0, [2] = 0, [3] = 0 }, zoneHealth = { [2] = 150 }, coop = { [3] = true } },
 	cdstreet = { round = -1, health = 100, walkers = 1 },
 	yellowhouse = { round = -1, health = 150, walkers = 0, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", noPower = { [0] = true } },
 	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } }
 }
+-- rooms.json end: RoomSettings
 
 -- The choices, as BFR.gsc's level.fr_round_options etc.
 CoD.BFR.RoundOptions = { 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100 }

@@ -27,8 +27,9 @@
  * The Records tab is rebuilt when a run is saved, when the sheet is opened, when the Runs tab is
  * edited, and from the menu (BFR > Refresh records), so after deleting a row on Runs it catches up.
  *
- * A new room: add it to MAPS below (its map, its id and name from BFR_v0.96.gsc, and its zones in the
- * game's zone list order). Until then its runs show after the listed rooms, on the map the game sends.
+ * A new room: add it to rooms.json in the mod's source (see docs/ADDING_A_ROOM.md). The build writes
+ * MAPS, COOP_ONLY and ROOM_MAPS below from it; paste this file in again after that. Until then its runs
+ * show after the listed rooms, on the map the game sends.
  *
  * After changing this code: Deploy > Manage deployments > edit (pencil) > Version: New version >
  * Deploy, so the same URL runs the new code. Then run setUp again.
@@ -55,6 +56,7 @@ const PLAYER_WIDTH = 170;
 
 // The maps in the game's room list order, each with its rooms and their zones (the zone list order:
 // Default, the room with no zone, first).
+// rooms.json begin: MAPS (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 const MAPS = [
   { name: 'Die Rise', colour: '#dc2626', rooms: [
     ['shaft', 'Shaft', ['Default']],
@@ -81,10 +83,13 @@ const MAPS = [
     ['driveway', 'Green House', ['Default', 'House Only', 'Driveway']],
   ] },
 ];
+// rooms.json end: MAPS
 const OTHER_MAP = 'Other Maps';
 // Co-op only zones (min_players in BFR_v0.96.gsc), by room id: no solo records, "Co-op only" in their
 // 1 Player cell.
+// rooms.json begin: COOP_ONLY (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
 const COOP_ONLY = { candy: ['Double Side'], church: ['Double Side'], warehouse: ['Double Side'] };
+// rooms.json end: COOP_ONLY
 // What a room's default used to be called (before v0.96 it was named for what it covered): runs saved
 // under the old name count as Default.
 const OLD_DEFAULTS = { corridor: 'Both Sides', cdstreet: 'Both Sides', cellblock: 'M14 Side' };
@@ -131,9 +136,22 @@ const FILM_GRACE_HOURS = 24;
 // than this a round isn't saved. (Real games take a minute or so a round; this only stops nonsense.)
 const MS_PER_ROUND = 15000;
 // Each room's map, as a film's .json names it: a film of another map isn't that run's.
-const ROOM_MAPS = { shaft: 'zm_highrise', corridor: 'zm_highrise', topbarn: 'zm_transit', diner: 'zm_transit',
-  garage: 'zm_transit', candy: 'zm_buried', cdstreet: 'zm_prison', cellblock: 'zm_prison',
-  yellowhouse: 'zm_nuked', driveway: 'zm_nuked', church: 'zm_buried', warehouse: 'zm_transit' };
+// rooms.json begin: ROOM_MAPS (tools\rooms.ps1 writes these lines from rooms.json: change that, not them)
+const ROOM_MAPS = {
+  shaft: 'zm_highrise',
+  topbarn: 'zm_transit',
+  corridor: 'zm_highrise',
+  candy: 'zm_buried',
+  church: 'zm_buried',
+  diner: 'zm_transit',
+  garage: 'zm_transit',
+  warehouse: 'zm_transit',
+  cellblock: 'zm_prison',
+  cdstreet: 'zm_prison',
+  yellowhouse: 'zm_nuked',
+  driveway: 'zm_nuked',
+};
+// rooms.json end: ROOM_MAPS
 
 function doPost(e) {
   if (e && e.parameter && e.parameter.action === 'film') {
