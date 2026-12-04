@@ -1,3 +1,12 @@
+# Kept only in the source folder, not in the repository.
+backups/
 chars/
 dist/
+github/
+release v*/
+test tools/
+ui_dump_original/
+BFR_Beta_v* changelog*.txt
+release v* Discord announcement.txt
+*.before-*
 *.log
