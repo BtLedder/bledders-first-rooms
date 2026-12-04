@@ -622,7 +622,7 @@ dn_four_barriers()
 
     front = level.gr_sandbag_spot;
     level.gr_bars = [];
-    level.gr_bars[0] = scripts\zm\bfr::dn_four_bar( front[0], front[1], front[2] );
+    level.gr_bars[0] = dn_four_bar( front[0], front[1], front[2] );
     level.gr_front_bar = level.gr_bars[0];
 
     // The door to the gas station (its frame looked for, or as the door's panel measures).
@@ -648,7 +648,7 @@ dn_four_barriers()
     bags.angles = ( 0, facing[1] - 90, 0 );
     bags setmodel( level.gr_barrier_model );
     bags notsolid();
-    level.gr_bars[1] = scripts\zm\bfr::dn_four_bar( mid, width, dir );
+    level.gr_bars[1] = dn_four_bar( mid, width, dir );
 
     for ( i = 0; i < level.gr_bars.size; i++ )
         level thread scripts\zm\bfr::dn_four_panel( level.gr_bars[i] );
@@ -2459,4 +2459,50 @@ dn_collision_size()
     }
 
     return level.dn_col_size;
+}
+
+// (Moved here from BFR.gsc, 2026-12-04.)
+dn_four_bar( centre, width, dir )
+{
+    out = ( 0 - dir[1], dir[0], 0 );
+
+    if ( vectordot( ( level.dw_middle[0], level.dw_middle[1], centre[2] ) - centre, out ) > 0 )
+        out = out * -1;
+
+    angles = vectortoangles( out );
+
+    // (2026-11-17, the user: real barriers.) One of the map's own windows in the doorway, as the
+    // Garage's front door has: the game's own boards, tear and rebuild. The wall's thickness traced in
+    // from outside beside the doorway, as gr_make_barricade does. Its boards only if none is spare.
+    side = anglestoright( angles );
+    c = centre + ( 0, 0, 40 );
+    thick = undefined;
+
+    for ( k = -1; k <= 1; k += 2 )
+    {
+        p = c + side * ( k * ( width * 0.5 + 12 ) );
+        tr = bullettrace( p + out * 64, p - out * 4, 0, undefined );
+        d = vectordot( tr["position"] - centre, out );
+
+        if ( tr["fraction"] > 0.01 && tr["fraction"] < 1 && d >= 1 && d <= 40 && ( !isdefined( thick ) || d < thick ) )
+            thick = d;
+    }
+
+    if ( !isdefined( thick ) )
+        thick = 8;
+
+    real = scripts\zm\bfr::gr_real_window( centre, angles[1], centre[2] + 63, thick );
+
+    if ( isdefined( real ) )
+    {
+        real.gr_real_walk = 1;
+        real.inside = centre;
+        real.out = out;
+        real.yaw = angles[1];
+        real.thick = thick;
+        return real;
+    }
+
+    // (The boards' middle, up from the floor: 55 sat too low in the doorway, the user said.)
+    return scripts\zm\bfr::gr_make_barricade( centre, angles[1], width * 0.5, centre[2] + 63, centre[2] );
 }
