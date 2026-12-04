@@ -387,6 +387,10 @@ ex_outside_pick( players )
 // stop a buy through the wall.) Console "set bfr_nade_look 1" before the map loads: as before, for
 // comparing. Each player's trigger is built from the stub as they come near, so it's set on the stub
 // (and again if the grenades are put up again).
+// The Corridor's grenades weren't front-only (the look-at was all that stopped a buy from behind): there's
+// floor right behind their wall, and without the look-at they bought from there (measured, 3 of 3). So
+// they're front-only now too, as the Warehouse's, the Garage's and the Green House's: no prompt and no buy
+// from behind the wall (BFR's fr_wallbuy_front_prompt, the game's own front check).
 ex_nade_no_look()
 {
     level endon( "end_game" );
@@ -394,7 +398,16 @@ ex_nade_no_look()
     for ( ;; )
     {
         if ( isdefined( level.fr_wallbuys ) && isdefined( level.fr_wallbuys["nades"] ) && isdefined( level.fr_wallbuys["nades"].stub ) )
-            level.fr_wallbuys["nades"].stub.require_look_at = 0;
+        {
+            stub = level.fr_wallbuys["nades"].stub;
+            stub.require_look_at = 0;
+
+            if ( !is_true( stub.require_look_from ) )
+            {
+                stub.require_look_from = 1;
+                stub.prompt_and_visibility_func = scripts\zm\bfr::fr_wallbuy_front_prompt;
+            }
+        }
 
         wait 1;
     }
