@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BFR World Records</title>
+<meta name="description" content="Every Bledder's First Rooms world record, map by map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+:root {
+  --bg: #0d0f13;
+  --panel: #161920;
+  --panel-2: #1c2029;
+  --line: #262b36;
+  --text: #e8eaef;
+  --muted: #9199a8;
+  --faint: #5d6574;
+  --gold: #f5a524;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* (The site header scrolls away here, so the records bar can stick to the top.) */
+.site-head { position: static; }
+.wrap.page { padding-bottom: 64px; }
+.room { scroll-margin-top: 130px; }
+.room:target .row.own .label { box-shadow: inset 0 0 0 2px var(--gold); }
+.msg { color: var(--muted); }
+button { font: inherit; color: inherit; }
+
+/* Header */
+header.top {
+  padding: 36px 0 20px;
+  background:
+    radial-gradient(900px 260px at 15% -40%, rgba(245, 165, 36, .22), transparent 70%),
+    radial-gradient(700px 240px at 95% -60%, rgba(124, 58, 237, .25), transparent 70%);
+}
+.eyebrow {
+  font: 600 12px/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
+}
+h1 {
+  font: 700 clamp(34px, 7vw, 56px)/1 Oswald, Impact, sans-serif;
+  letter-spacing: .01em; text-transform: uppercase; margin: 10px 0 12px;
+}
+.lede { color: var(--muted); margin: 0; max-width: 640px; }
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px; font-size: 13px; color: var(--muted);
+}
+.stat b { color: var(--text); font-weight: 700; margin-right: 4px; }
+
+/* Toolbar */
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(13, 15, 19, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  margin: 0 -16px; padding: 10px 16px;
+}
+.search { display: block; position: relative; margin-top: 10px; }
+.search input {
+  width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); padding: 0 36px 0 38px; font: inherit; outline: none;
+}
+.search input:focus { border-color: var(--gold); }
+.search svg { position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; color: var(--faint); }
+.search .clear {
+  position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted); cursor: pointer; display: none;
+}
+.search.has .clear { display: block; }
+.players { display: none; }
+.seg { display: flex; flex: 1; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg button {
+  border: 0; background: transparent; height: 32px; min-width: 40px; border-radius: 7px;
+  font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--gold); color: #1a1205; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  color: var(--text); font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+/* Recent */
+h2 {
+  font: 600 14px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin: 28px 0 12px;
+}
+.recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.rec {
+  text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 20%, var(--panel)), var(--panel) 70%);
+  border-left: 3px solid var(--c);
+}
+.rec:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); border-left-color: var(--c); }
+.rec .where { font-size: 12px; color: var(--muted); }
+.rec .round { font: 600 22px/1.1 Oswald, sans-serif; margin: 4px 0 2px; }
+.rec .who { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec .when { font-size: 12px; color: var(--faint); margin-top: 4px; }
+
+/* Maps */
+.map { margin-top: 30px; scroll-margin-top: 130px; }
+.map-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, var(--bg)));
+}
+.map-head h3 { font: 600 22px/1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .03em; margin: 0; flex: 1; }
+.map-head .n { font-size: 12px; font-weight: 600; background: rgba(0, 0, 0, .25); padding: 4px 10px; border-radius: 999px; }
+.map-body {
+  background: var(--panel); border: 1px solid var(--line); border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius); overflow: hidden;
+}
+.grid { display: grid; grid-template-columns: minmax(150px, 1.3fr) repeat(var(--cols), minmax(0, 1fr)); }
+.cols {
+  font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1px solid var(--line); background: var(--panel-2);
+}
+.cols > div { padding: 9px 10px; }
+.cols > div:not(:first-child) { text-align: center; }
+.room + .room { border-top: 5px solid var(--bg); }  /* a thin gap between rooms */
+.row { align-items: stretch; }
+.row + .row { border-top: 1px dashed var(--line); }
+.label { padding: 12px 10px 12px 18px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.row.own { background: color-mix(in srgb, var(--c) 9%, var(--panel)); }
+.row.own .label { font-weight: 700; font-size: 16px; border-left: 3px solid var(--c); padding-left: 15px; }
+.row.own .label small { font-weight: 500; font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.row.zone .label { color: var(--muted); padding-left: 32px; font-size: 14px; }
+.cell { padding: 6px; display: flex; }
+.cell > * { flex: 1; }
+.empty { display: flex; align-items: center; justify-content: center; color: var(--faint); min-height: 52px; }
+.coop {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px;
+  font-size: 12px; font-style: italic; color: var(--faint);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 255, 255, .025) 6px 12px);
+  border-radius: 9px;
+}
+.wr {
+  border: 1px solid transparent; border-radius: 9px; padding: 7px 10px; cursor: pointer; text-align: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--panel-2)); min-height: 52px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.wr:hover, .wr:focus-visible { border-color: color-mix(in srgb, var(--c) 70%, transparent); outline: none; }
+.row.own .wr { background: color-mix(in srgb, var(--c) 30%, var(--panel-2)); border-color: color-mix(in srgb, var(--c) 75%, transparent); }
+.wr .r { font: 600 19px/1.1 Oswald, sans-serif; }
+.wr .n { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.own .wr .n { color: color-mix(in srgb, var(--text) 80%, transparent); }
+mark { background: rgba(245, 165, 36, .35); color: inherit; border-radius: 3px; padding: 0 1px; }
+.wr.hit { box-shadow: 0 0 0 2px var(--gold); }
+.none { text-align: center; color: var(--muted); padding: 60px 0; display: none; }
+footer { color: var(--faint); font-size: 12px; text-align: center; margin-top: 40px; }
+
+/* Phone: one player count at a time */
+@media (max-width: 720px) {
+  .players { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .players > span {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold);
+  }
+  .seg button { flex: 1; height: 38px; font-size: 15px; font-weight: 700; color: var(--text); background: var(--panel-2); }
+  .map { scroll-margin-top: 175px; }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .grid > .p { display: none; }
+  body[data-p="1"] .grid > .p1, body[data-p="2"] .grid > .p2,
+  body[data-p="3"] .grid > .p3, body[data-p="4"] .grid > .p4 { display: flex; }
+  body[data-p="1"] .cols > .p1, body[data-p="2"] .cols > .p2,
+  body[data-p="3"] .cols > .p3, body[data-p="4"] .cols > .p4 { display: block; }
+  .recent {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 -16px; padding: 0 16px 4px;
+  }
+  .recent::-webkit-scrollbar { display: none; }
+  .rec { flex: none; width: 76%; scroll-snap-align: start; }
+  .map-head h3 { font-size: 19px; }
+  .label { padding-left: 14px; }
+  .row.own .label { padding-left: 11px; }
+  .row.zone .label { padding-left: 24px; }
+}
+
+/* Record details */
+.sheet-bg {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 20; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+.sheet .band { height: 6px; background: var(--c); }
+.sheet .in { padding: 20px 22px 22px; }
+.sheet .where { color: var(--muted); font-size: 13px; }
+.sheet .big { font: 700 44px/1 Oswald, sans-serif; margin: 8px 0 4px; }
+.sheet .who { font-size: 16px; font-weight: 600; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 18px 0 0; font-size: 14px; }
+.sheet dt { color: var(--muted); }
+.sheet dd { margin: 0; text-align: right; font-weight: 600; }
+.sheet .close {
+  width: 100%; margin-top: 20px; height: 42px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-2); cursor: pointer; font-weight: 600;
+}
+@media (max-width: 720px) {
+  .sheet-bg { align-items: flex-end; padding: 0; }
+  .sheet { width: 100%; border-radius: 18px 18px 0 0; border-bottom: 0; }
+}
+</style>
+</head>
+<body data-p="1">
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="./"><b>BFR</b> Bledder's First Rooms</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./">Home</a>
+    <a href="download.html">Download</a>
+    <a href="rooms.html">Rooms</a>
+    <a href="records.html" aria-current="page">Records</a>
+  </nav>
+</div></header>
+<div class="wrap page">
+  <header class="top">
+    <div class="eyebrow">Bledder's First Room Challenges</div>
+    <h1>World Records</h1>
+    <p class="lede" id="lede">Loading the records…</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="bar">
+    <nav class="chips" id="chips" aria-label="Maps"></nav>
+    <label class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search a player" autocomplete="off" aria-label="Search a player">
+      <button class="clear" id="clear" type="button" aria-label="Clear search">&#x2715;</button>
+    </label>
+    <div class="players" id="players">
+      <span>Players</span>
+      <div class="seg" id="seg" role="group" aria-label="Players"></div>
+    </div>
+  </div>
+
+  <section id="recentWrap">
+    <h2>Latest records</h2>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <main id="maps"></main>
+  <p class="none" id="none"></p>
+  <footer id="foot"></footer>
+</div>
+
+<div class="sheet-bg" id="sheetBg" role="dialog" aria-modal="true" aria-label="Record">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+function render(DATA) {
+  document.getElementById('lede').textContent = 'Tap a record for its game time and date.';
+  var most = DATA.most;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var players = function (p) { return p === 1 ? '1 Player' : p + ' Players'; };
+  var day = function (iso) {
+    if (!iso) { return ''; }
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  var ago = function (iso) {
+    var d = (Date.now() - new Date(iso).getTime()) / 86400000;
+    if (d < 1) { return 'today'; }
+    if (d < 2) { return 'yesterday'; }
+    if (d < 30) { return Math.floor(d) + ' days ago'; }
+    return day(iso);
+  };
+
+  // Every record, so a tap can find its details.
+  var all = [];
+
+  // Stats.
+  $('stats').innerHTML =
+    '<span class="stat"><b>' + DATA.count + '</b>world record' + (DATA.count === 1 ? '' : 's') + '</span>' +
+    '<span class="stat"><b>' + DATA.rooms + '</b>rooms</span>' +
+    '<span class="stat"><b>' + DATA.holders + '</b>record holder' + (DATA.holders === 1 ? '' : 's') + '</span>';
+
+  // Player tabs (phone only).
+  var seg = '';
+  for (var p = 1; p <= most; p++) {
+    seg += '<button type="button" data-p="' + p + '">' + p + 'P</button>';
+  }
+  $('seg').innerHTML = seg;
+
+  var setP = function (p) {
+    document.body.setAttribute('data-p', p);
+    var bs = $('seg').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-p') === String(p) ? 'true' : 'false');
+    }
+    try { localStorage.setItem('bfr_p', p); } catch (e) {}
+  };
+  $('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) { setP(b.getAttribute('data-p')); }
+  });
+  var savedP = null;
+  try { savedP = localStorage.getItem('bfr_p'); } catch (e) {}
+  setP(savedP && Number(savedP) <= most ? savedP : 1);
+
+  // Map chips.
+  $('chips').innerHTML = DATA.maps.map(function (m, i) {
+    return '<a class="chip" href="#map' + i + '" style="--c:' + m.colour + '"><i></i>' + esc(m.name) + '</a>';
+  }).join('');
+
+  // A record's cell.
+  var cell = function (c, p, colour, where) {
+    if (!c) { return '<div class="empty" aria-label="No record">&mdash;</div>'; }
+    if (c.coop) { return '<div class="coop">Co-op only</div>'; }
+    var id = all.length;
+    all.push({ rec: c, p: p, colour: colour, where: where });
+    return '<button type="button" class="wr" data-id="' + id + '" data-names="' + esc(c.names.toLowerCase()) + '">' +
+      '<span class="r">Round ' + c.round + '</span><span class="n" data-raw="' + esc(c.names) + '">' + esc(c.names) + '</span></button>';
+  };
+
+  var rowHtml = function (cls, label, cells, colour, where) {
+    var h = '<div class="grid row ' + cls + '">' + '<div class="label">' + label + '</div>';
+    for (var p = 1; p <= most; p++) {
+      h += '<div class="cell p p' + p + '">' + cell(cells ? cells[p - 1] : null, p, colour, where) + '</div>';
+    }
+    return h + '</div>';
+  };
+
+  // The maps: each room's own row (its Default) next to its name, its other zones under it.
+  var html = DATA.maps.map(function (m, i) {
+    var cols = '<div class="grid cols"><div>Room</div>';
+    for (var p = 1; p <= most; p++) { cols += '<div class="p p' + p + '">' + players(p) + '</div>'; }
+    cols += '</div>';
+
+    var rooms = m.rooms.map(function (room) {
+      var own = room.rows.filter(function (r) { return r.own; })[0];
+      var h = '<div class="room" id="' + esc(room.id) + '">';
+      h += rowHtml('own', esc(room.name) + (own && own.zone === 'Default' ? '<small>Default</small>' : ''),
+        own ? own.cells : null, m.colour, { room: room.name, zone: own ? own.zone : '' , map: m.name });
+      room.rows.forEach(function (r) {
+        if (!r.own) {
+          h += rowHtml('zone', esc(r.zone), r.cells, m.colour, { room: room.name, zone: r.zone, map: m.name });
+        }
+      });
+      return h + '</div>';
+    }).join('');
+
+    var n = m.rooms.length;
+    return '<section class="map" id="map' + i + '" style="--c:' + m.colour + ';--cols:' + most + '">' +
+      '<div class="map-head"><h3>' + esc(m.name) + '</h3><span class="n">' + n + ' room' + (n === 1 ? '' : 's') + '</span></div>' +
+      '<div class="map-body">' + cols + rooms + '</div></section>';
+  }).join('');
+  $('maps').innerHTML = html;
+
+  // Latest records.
+  var whereText = function (w) {
+    return w.room + (w.zone && w.zone !== 'Default' ? ' · ' + w.zone : '');
+  };
+  if (DATA.recent.length) {
+    $('recent').innerHTML = DATA.recent.map(function (r) {
+      var id = all.length;
+      var colour = (DATA.maps.filter(function (m) { return m.name === r.map; })[0] || {}).colour || '#6b7280';
+      all.push({ rec: r, p: r.players, colour: colour, where: { room: r.room, zone: r.zone, map: r.map } });
+      return '<button type="button" class="rec" data-id="' + id + '" style="--c:' + colour + '">' +
+        '<div class="where">' + esc(whereText(r)) + ' · ' + players(r.players) + '</div>' +
+        '<div class="round">Round ' + r.round + '</div>' +
+        '<div class="who">' + esc(r.names) + '</div>' +
+        '<div class="when">' + ago(r.date) + '</div></button>';
+    }).join('');
+  } else {
+    $('recentWrap').style.display = 'none';
+  }
+
+  $('foot').textContent = 'Updated ' + new Date(DATA.updated).toLocaleString(undefined,
+    { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · refresh for the latest';
+
+  // Record details.
+  var openSheet = function (id) {
+    var x = all[id];
+    if (!x) { return; }
+    var r = x.rec;
+    var dl = '<dt>Players</dt><dd>' + players(x.p) + '</dd>';
+    if (r.time) { dl += '<dt>Game time</dt><dd>' + esc(r.time) + '</dd>'; }
+    if (r.date) { dl += '<dt>Set on</dt><dd>' + day(r.date) + '</dd>'; }
+    $('sheet').style.setProperty('--c', x.colour);
+    $('sheet').innerHTML = '<div class="band"></div><div class="in">' +
+      '<div class="where">' + esc(x.where.map) + ' · ' + esc(whereText(x.where)) + '</div>' +
+      '<div class="big">Round ' + r.round + '</div>' +
+      '<div class="who">' + esc(r.names) + '</div>' +
+      '<dl>' + dl + '</dl>' +
+      '<button type="button" class="close" id="closeSheet">Close</button></div>';
+    $('sheetBg').classList.add('open');
+    $('closeSheet').focus();
+  };
+  var closeSheet = function () { $('sheetBg').classList.remove('open'); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.wr, .rec');
+    if (b) { openSheet(Number(b.getAttribute('data-id'))); return; }
+    if (e.target.id === 'closeSheet' || e.target.id === 'sheetBg') { closeSheet(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSheet(); } });
+
+  // Search: only the rooms with that player's records, their names marked.
+  var markName = function (raw, q) {
+    if (!q) { return esc(raw); }
+    var low = raw.toLowerCase();
+    var out = '';
+    var i = 0;
+    var j;
+    while ((j = low.indexOf(q, i)) !== -1) {
+      out += esc(raw.slice(i, j)) + '<mark>' + esc(raw.slice(j, j + q.length)) + '</mark>';
+      i = j + q.length;
+    }
+    return out + esc(raw.slice(i));
+  };
+  var search = function () {
+    var q = $('q').value.trim().toLowerCase();
+    $('searchBox').classList.toggle('has', q.length > 0);
+    var shown = 0;
+    var maps = document.querySelectorAll('.map');
+    for (var i = 0; i < maps.length; i++) {
+      var mapHits = 0;
+      var rooms = maps[i].querySelectorAll('.room');
+      for (var k = 0; k < rooms.length; k++) {
+        var hits = 0;
+        var wrs = rooms[k].querySelectorAll('.wr');
+        for (var w = 0; w < wrs.length; w++) {
+          var hit = q && wrs[w].getAttribute('data-names').indexOf(q) !== -1;
+          wrs[w].classList.toggle('hit', !!hit);
+          var n = wrs[w].querySelector('.n');
+          n.innerHTML = markName(n.getAttribute('data-raw'), hit ? q : '');
+          if (hit) { hits++; }
+        }
+        rooms[k].style.display = !q || hits ? '' : 'none';
+        mapHits += hits;
+      }
+      maps[i].style.display = !q || mapHits ? '' : 'none';
+      shown += mapHits;
+    }
+    // (On a phone, one player count shows: if it has none of the hits, the first one that does.)
+    if (q && shown) {
+      var cur = document.body.getAttribute('data-p');
+      if (!document.querySelector('.cell.p' + cur + ' .wr.hit')) {
+        for (var p = 1; p <= most; p++) {
+          if (document.querySelector('.cell.p' + p + ' .wr.hit')) { setP(p); break; }
+        }
+      }
+    }
+    $('recentWrap').style.display = q || !DATA.recent.length ? 'none' : '';
+    $('none').style.display = q && !shown ? 'block' : 'none';
+    $('none').textContent = q ? 'No world records for “' + $('q').value.trim() + '”.' : '';
+  };
+  $('q').addEventListener('input', search);
+  $('clear').addEventListener('click', function () { $('q').value = ''; search(); $('q').focus(); });
+}
+
+// The records, from the records sheet (BFR.loadRecords in assets/site.js).
+BFR.loadRecords().then(function (data) {
+  render(data);
+  // (The address can point at a room: records.html#church.)
+  if (location.hash) {
+    var el = document.getElementById(location.hash.slice(1));
+    if (el) { el.scrollIntoView(); }
+  }
+}).catch(function () {
+  document.getElementById('lede').innerHTML = 'The records couldn\'t be loaded just now. ' +
+    'Try again in a minute, or open the <a href="' + BFR.esc(BFR.oldRecordsPage) + '">records page on Google</a>.';
+  document.querySelector('.bar').style.display = 'none';
+  document.getElementById('recentWrap').style.display = 'none';
+});
+</script>
+</body>
+</html>

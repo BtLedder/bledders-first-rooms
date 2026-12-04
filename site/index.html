@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bledder's First Rooms</title>
+<meta name="description" content="Bledder's First Rooms (BFR): first-room challenges for Black Ops II Zombies on Plutonium, with world records.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.rec {
+  display: block; text-decoration: none; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 20%, var(--panel)), var(--panel) 70%);
+  border-left: 3px solid var(--c);
+}
+.rec .where { font-size: 12px; color: var(--muted); }
+.rec .round { font: 600 22px/1.1 Oswald, sans-serif; margin: 4px 0 2px; }
+.rec .who { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec .when { font-size: 12px; color: var(--faint); margin-top: 4px; }
+.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.maptile {
+  text-decoration: none; color: var(--text); border-radius: 12px; padding: 16px;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 40%, var(--bg)));
+}
+.maptile b { display: block; font: 600 19px/1.1 Oswald, sans-serif; text-transform: uppercase; }
+.maptile span { font-size: 13px; opacity: .85; }
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="./"><b>BFR</b> Bledder's First Rooms</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./" aria-current="page">Home</a>
+    <a href="download.html">Download</a>
+    <a href="rooms.html">Rooms</a>
+    <a href="records.html">Records</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Black Ops II Zombies · Plutonium mod</div>
+    <h1>Bledder's First Rooms</h1>
+    <p class="lede">First-room challenges with their own rules. Pick a room, hold it as long as you can,
+      and chase the world record, solo or with up to four players.</p>
+    <div class="actions">
+      <a class="btn primary" href="download.html">Download the mod</a>
+      <a class="btn" href="records.html">World records</a>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat"><b id="nRooms">12</b>rooms</span>
+      <span class="stat"><b id="nMaps">6</b>maps</span>
+    </div>
+  </section>
+
+  <section id="recentWrap" hidden>
+    <h2>Latest world records</h2>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <section>
+    <h2>The maps</h2>
+    <div class="maps" id="maps"></div>
+  </section>
+
+  <section>
+    <h2>What's in it</h2>
+    <div class="cards">
+      <div class="card"><h3>Custom rooms</h3><p>Every room has its own barriers, wallbuys and rules, with extra zones to play it different ways.</p></div>
+      <div class="card"><h3>World records</h3><p>Runs on default settings go to the records sheet at game over. The scoreboard and main menu show who holds each one.</p></div>
+      <div class="card"><h3>Splits and PBs</h3><p>Round splits and personal bests for every room, zone and player count, kept between games.</p></div>
+      <div class="card"><h3>BFR TV</h3><p>Record films, Theater clips and montages, shared with other players from inside the game.</p></div>
+      <div class="card"><h3>Play with friends</h3><p>Online through Plutonium, or over LAN with the BFR Zombies shortcut.</p></div>
+      <div class="card"><h3>Updates itself</h3><p>The main menu tells you when there's a new version and installs it for you.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li><b>Download the latest zip</b><span>From the <a href="download.html">download page</a>.</span></li>
+      <li><b>Run Install.bat</b><span>Close Plutonium first, extract the zip, then double-click Install.bat.</span></li>
+      <li><b>Load the mod</b><span>In Black Ops II Zombies open Mods, load "Bledder's First Rooms", press PLAY and pick a room.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-foot">
+  Bledder's First Rooms is a fan-made mod for Plutonium. Not affiliated with Activision or Treyarch.
+  · <a href="https://github.com/BtLedder/bledders-first-rooms">Source on GitHub</a>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  var esc = BFR.esc;
+
+  BFR.loadRooms().then(function (d) {
+    var n = 0;
+    document.getElementById('maps').innerHTML = d.maps.map(function (m) {
+      n += m.rooms.length;
+      return '<a class="maptile" href="rooms.html#' + esc(m.rooms[0].id) + '" style="--c:' + m.colour + '"><b>' + esc(m.name) +
+        '</b><span>' + m.rooms.map(function (r) { return esc(r.name); }).join(' · ') + '</span></a>';
+    }).join('');
+    document.getElementById('nRooms').textContent = n;
+    document.getElementById('nMaps').textContent = d.maps.length;
+  });
+
+  BFR.loadRecords().then(function (d) {
+    var stats = document.getElementById('stats');
+    stats.insertAdjacentHTML('beforeend',
+      '<span class="stat"><b>' + d.count + '</b>world records</span>' +
+      '<span class="stat"><b>' + d.holders + '</b>record holders</span>');
+    if (!d.recent || !d.recent.length) { return; }
+    var colour = function (map) {
+      return (d.maps.filter(function (m) { return m.name === map; })[0] || {}).colour || '#6b7280';
+    };
+    document.getElementById('recent').innerHTML = d.recent.slice(0, 6).map(function (r) {
+      var where = r.room + (r.zone && r.zone !== 'Default' ? ' · ' + r.zone : '');
+      return '<a class="rec" href="records.html" style="--c:' + colour(r.map) + '">' +
+        '<div class="where">' + esc(where) + ' · ' + BFR.players(r.players) + '</div>' +
+        '<div class="round">Round ' + r.round + '</div>' +
+        '<div class="who">' + esc(r.names) + '</div>' +
+        '<div class="when">' + BFR.ago(r.date) + '</div></a>';
+    }).join('');
+    document.getElementById('recentWrap').hidden = false;
+  }).catch(function () { /* No records: the page still works without them. */ });
+})();
+</script>
+</body>
+</html>

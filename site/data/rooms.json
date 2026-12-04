@@ -1,0 +1,188 @@
+{
+  "_note": "Room list for the website. Same order and names as MAPS in BFR_records_apps_script.gs; descriptions from ui/t6/mainlobby.lua. Update this when a room is added.",
+  "maps": [
+    {
+      "name": "Die Rise",
+      "colour": "#dc2626",
+      "rooms": [
+        {
+          "id": "shaft",
+          "name": "Shaft",
+          "desc": "The hallway at the bottom of the spawn elevator. Six open windows, Olympia wallbuy and Jug.",
+          "zones": [
+            "Default"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        },
+        {
+          "id": "corridor",
+          "name": "Corridor",
+          "desc": "The hallway next to the power room, elevator room, and storage room. Four windows, M14, Olympia, and nades.",
+          "zones": [
+            "Default",
+            "M14 Side",
+            "Olympia Side"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "Farm",
+      "colour": "#65a30d",
+      "rooms": [
+        {
+          "id": "topbarn",
+          "name": "Top Barn",
+          "desc": "The barn's second floor on Farm. Olympia wallbuy.",
+          "zones": [
+            "Default"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "Diner",
+      "colour": "#7c3aed",
+      "rooms": [
+        {
+          "id": "diner",
+          "name": "Diner",
+          "desc": "Inside the Diner. Four windows and the M14.",
+          "zones": [
+            "Default",
+            "Roof",
+            "Both Sides"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        },
+        {
+          "id": "garage",
+          "name": "Garage",
+          "desc": "The Garage lobby and repair bay. Four windows, M14 wallbuy, and nades.",
+          "zones": [
+            "Default",
+            "Alley",
+            "Both Sides"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        },
+        {
+          "id": "warehouse",
+          "name": "Warehouse",
+          "desc": "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades.",
+          "zones": [
+            "Default",
+            "Double Side",
+            "M14 Side",
+            "Olympia Side"
+          ],
+          "coopOnly": [
+            "Double Side"
+          ],
+          "isNew": true
+        }
+      ]
+    },
+    {
+      "name": "Buried",
+      "colour": "#b45309",
+      "rooms": [
+        {
+          "id": "candy",
+          "name": "Candy Shop",
+          "desc": "Both downstairs rooms. Two windows, two uncontrolled spawns. M14 wallbuy and claymores.",
+          "zones": [
+            "Default",
+            "Double Side",
+            "M14 Side",
+            "Olympia Side",
+            "Both Sides"
+          ],
+          "coopOnly": [
+            "Double Side"
+          ],
+          "isNew": false
+        },
+        {
+          "id": "church",
+          "name": "Church",
+          "desc": "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy.",
+          "zones": [
+            "Default",
+            "Double Side",
+            "M14 Side",
+            "Olympia Side"
+          ],
+          "coopOnly": [
+            "Double Side"
+          ],
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "Mob of the Dead",
+      "colour": "#2563eb",
+      "rooms": [
+        {
+          "id": "cdstreet",
+          "name": "C-D Street",
+          "desc": "The street between cell blocks C and D, the library, and broadway. M14, nades and the Olympia.",
+          "zones": [
+            "Default",
+            "M14 Side",
+            "Olympia Side"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        },
+        {
+          "id": "cellblock",
+          "name": "Mob - M14 Side",
+          "desc": "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13.",
+          "zones": [
+            "Default"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "Nuketown",
+      "colour": "#0d9488",
+      "rooms": [
+        {
+          "id": "yellowhouse",
+          "name": "Yellow House",
+          "desc": "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy. Remember to shoot down the bike.",
+          "zones": [
+            "Default",
+            "Whole House"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        },
+        {
+          "id": "driveway",
+          "name": "Green House",
+          "desc": "The driveway, garage, living room, and bedroom with a dropdown spot on the balcony. M14 wallbuy and nades.",
+          "zones": [
+            "Default",
+            "House Only",
+            "Driveway"
+          ],
+          "coopOnly": [],
+          "isNew": false
+        }
+      ]
+    }
+  ]
+}
