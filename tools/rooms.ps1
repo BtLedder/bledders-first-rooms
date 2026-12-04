@@ -86,8 +86,10 @@ foreach ($room in $Rooms) {
 
     $zones = @($room.zones)
 
-    if ($zones.Count -lt 1 -or $zones[0].name -ne 'Default') {
-        Problem "rooms.json: room '$id': its first zone must be Default"
+    # (The first zone is Default, unless the room's script names it with ch.zone_off_name: the
+    # Trenches' "Gen 2". Checked against the script below.)
+    if ($zones.Count -lt 1) {
+        Problem "rooms.json: room '$id' has no zones"
     }
 
     $zoneNames = @{}
@@ -507,6 +509,16 @@ function Check-Gsc {
             # Default: ch.splits_file and ch.best_prefix.
             $splits = [regex]::Match($seg, 'ch\.splits_file = "([^"]*)";').Groups[1].Value
             $best = [regex]::Match($seg, 'ch\.best_prefix = "([^"]*)";').Groups[1].Value
+
+            $offName = [regex]::Match($seg, 'ch\.zone_off_name = "([^"]*)";').Groups[1].Value
+
+            if ($offName -eq '') {
+                $offName = 'Default'
+            }
+
+            if ($offName -ne $zones[0].name) {
+                Problem "$where`: no zone is called '$offName' in the script (ch.zone_off_name), rooms.json has '$($zones[0].name)'"
+            }
 
             if ($splits -ne $zones[0].splits) {
                 Problem "$where`: Default's splits file is '$splits', rooms.json has '$($zones[0].splits)'"

@@ -1745,6 +1745,10 @@ fr_challenge_title()
     if ( isdefined( level.fr_zone ) && level.fr_zone > 0 )
         return level.fr_ch.name + " - " + level.fr_ch.zones[level.fr_zone - 1].name;
 
+    // (A room whose no-zone has its own name, the Trenches' "Gen 2": "Trenches - Gen 2".)
+    if ( fr_zone_off_name( level.fr_ch ) != "Default" )
+        return level.fr_ch.name + " - " + fr_zone_off_name( level.fr_ch );
+
     return level.fr_ch.name;
 }
 
@@ -7772,7 +7776,7 @@ fr_zone_name()
 }
 
 // What no zone is called in the zone list and on the records sheet: "Default" (a room can give it
-// another name with zone_off_name; none does, a default is always just Default).
+// another name with zone_off_name: the Trenches' is "Gen 2").
 fr_zone_off_name( ch )
 {
     if ( isdefined( ch ) && isdefined( ch.zone_off_name ) )

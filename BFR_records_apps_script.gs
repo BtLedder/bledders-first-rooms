@@ -83,7 +83,7 @@ const MAPS = [
     ['driveway', 'Green House', ['Default', 'House Only', 'Driveway']],
   ] },
   { name: 'Origins', colour: '#a16207', rooms: [
-    ['trenches', 'Trenches', ['Default', 'Gen 3 Trench']],
+    ['trenches', 'Trenches', ['Gen 2', 'Gen 3']],
   ] },
 ];
 // rooms.json end: MAPS

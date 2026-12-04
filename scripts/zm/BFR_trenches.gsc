@@ -12,9 +12,9 @@
 // ------------------------------------------------------------------
 //  TRENCHES  (Origins)
 //    The two trenches off the spawn room (the user, 2026-12-04). Each is its own zone of the room:
-//      Default (Gen 2 Trench) - between the spawn room and the Gen 2 area. The game's Remington on the
+//      Gen 2 (no zone)        - between the spawn room and the Gen 2 area. The game's Remington on the
 //                               wall, claymores in the little dugout.
-//      Gen 3 Trench           - between the spawn room and the Gen 3 area, with the B23R. The fire tunnel
+//      Gen 3                  - between the spawn room and the Gen 3 area, with the B23R. The fire tunnel
 //                               (down to the Fire staff's stairs) is blocked off and has no zombies.
 //    Origins' zones (zm_tomb.gsc, working_zone_init): the spawn room's two exits are zone_start_b ->
 //    zone_bunker_2a -> zone_bunker_2 (Gen 2's side) and zone_start_a -> zone_bunker_1a -> zone_bunker_1
@@ -40,11 +40,12 @@ tr_register()
     ch.init_func = ::tr_init;
     ch.splits_file = "trenches/splits.txt";
     ch.best_prefix = "tr_best_";
-    ch.defaults["zone"] = 0;      // 0 = no zone: the Default, the Gen 2 trench
+    ch.defaults["zone"] = 0;      // 0 = no zone: the Gen 2 trench
+    ch.zone_off_name = "Gen 2";   // (not "Default": "Trenches - Gen 2" and "Trenches - Gen 3", the user, 2026-12-04)
     ch.zone_off_desc = "The Gen 2 trench: Remington and claymores.";
     ch.desc = "The trenches off the spawn room.";  // (the in-game Room page's line under its name)
     ch.zones = [];
-    ch.zones[0] = scripts\zm\bfr::fr_add_zone( "Gen 3 Trench", "The Gen 3 trench: B23R, fire tunnel shut.", "trenches/splits_zone_a.txt", "tr_a_best_" );
+    ch.zones[0] = scripts\zm\bfr::fr_add_zone( "Gen 3", "The Gen 3 trench: B23R, fire tunnel shut.", "trenches/splits_zone_a.txt", "tr_a_best_" );
 }
 
 // Which trench this game is: 2 or 3. (Written so the room can be split into two rooms later, "gen2trench"
@@ -100,7 +101,7 @@ tr_init()
     level.tr_cut_reach  = 100;
 
     // ---- Paste the lines from setup mode here (each trench has its own, below) ----
-    // Gen 2 trench (Default): nothing measured yet.
+    // Gen 2 trench: nothing measured yet.
     level.pc_spawn_origins = [];
     level.pc_spawn_yaws    = [];
     level.tb_barriers      = [];  // player walls: the end open to the Gen 2 area

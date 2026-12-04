@@ -237,8 +237,8 @@
       "listImage": "bfr_trenches_list",
       "settings": {"round": -1, "health": 100, "walkers": 0},
       "zones": [
-        {"name": "Default", "splits": "trenches/splits.txt", "best": "tr_best_", "image": "bfr_trenches_default"},
-        {"name": "Gen 3 Trench", "splits": "trenches/splits_zone_a.txt", "best": "tr_a_best_", "image": "bfr_trenches_gen3"}
+        {"name": "Gen 2", "splits": "trenches/splits.txt", "best": "tr_best_", "image": "bfr_trenches_default"},
+        {"name": "Gen 3", "splits": "trenches/splits_zone_a.txt", "best": "tr_a_best_", "image": "bfr_trenches_gen3"}
       ]
     }
   ]

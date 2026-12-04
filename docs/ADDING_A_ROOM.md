@@ -18,6 +18,8 @@ Use the Warehouse (v1.2) as the example throughout: `scripts/zm/BFR_warehouse.gs
 - [ ] The zone names, Default first (`Default`, `M14 Side`, `Olympia Side`, `Double Side`). They're the
       names records are kept under: renaming one later needs an old-name entry (`oldNames` in
       `rooms.json`, `OLD_ZONES` in the Apps Script).
+- [ ] Default can have its own name (the Trenches' `Gen 2`, shown as "Trenches - Gen 2"): `ch.zone_off_name`
+      in the register function, and the same name for the first zone in `rooms.json`.
 
 ## 2. The room's script
 
