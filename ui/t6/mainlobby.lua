@@ -1678,11 +1678,12 @@ CoD.BFR.Rooms = {
 	{ id = "church", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_church_list", listImage = "bfr_church_list", zoneImages = { "bfr_church_default", "bfr_church_m14", "bfr_church_olympia", "bfr_church_double" }, name = "CHURCH", mapkey = "buried", map = "zm_buried", loc = "processing", group = "zclassic", gametype = "zclassic", desc = "The church where Vulture Aid was, both floors. Three windows and an M14 wallbuy." },
 	{ id = "diner", zones = "Default, Roof, Both Sides", image = "bfr_diner_list", listImage = "bfr_diner_list", zoneImages = { "bfr_diner_default", "bfr_diner_roof", "bfr_diner_both" }, name = "DINER", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "Inside the Diner. Four windows and the M14." },
 	{ id = "garage", zones = "Default, Alley, Both Sides", image = "bfr_garage_list", listImage = "bfr_garage_list", zoneImages = { "bfr_garage_default", "bfr_garage_backlot", "bfr_garage_both" }, name = "GARAGE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Garage lobby and repair bay. Four windows, M14 wallbuy, and nades." },
-	{ id = "warehouse", isNew = true, zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_warehouse_list", listImage = "bfr_warehouse_list", zoneImages = { "bfr_warehouse_default", "bfr_warehouse_m14", "bfr_warehouse_olympia", "bfr_warehouse_double" }, name = "WAREHOUSE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades." },
+	{ id = "warehouse", zones = "Default, M14 Side, Olympia Side, Double Side", image = "bfr_warehouse_list", listImage = "bfr_warehouse_list", zoneImages = { "bfr_warehouse_default", "bfr_warehouse_m14", "bfr_warehouse_olympia", "bfr_warehouse_double" }, name = "WAREHOUSE", mapkey = "transit", map = "zm_transit", loc = "transit", group = "zclassic", gametype = "zclassic", desc = "The Power Station room past the power door, with the lava pit. M14, Olympia, and nades." },
 	{ id = "cellblock", zones = "Default", image = "bfr_cellblock_list", listImage = "bfr_cellblock_list", zoneImages = { "bfr_cellblock_default" }, name = "MOB - M14 SIDE", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13." },
 	{ id = "cdstreet", zones = "Default, M14 Side, Olympia Side", image = "bfr_cdstreet_list", listImage = "bfr_cdstreet_list", zoneImages = { "bfr_cdstreet_default", "bfr_cdstreet_m14", "bfr_cdstreet_olympia" }, name = "C-D STREET", mapkey = "prison", map = "zm_prison", loc = "prison", group = "zclassic", gametype = "zclassic", desc = "The street between cell blocks C and D, the library, and broadway. M14, nades and the Olympia." },
 	{ id = "yellowhouse", zones = "Default, Whole House", image = "bfr_yellowhouse_list", listImage = "bfr_yellowhouse_list", zoneImages = { "bfr_yellowhouse_default", "bfr_yellowhouse_whole" }, name = "YELLOW HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy.\n\nRemember to shoot down the bike." },
-	{ id = "driveway", zones = "Default, House Only, Driveway", image = "bfr_driveway_list", listImage = "bfr_driveway_list", zoneImages = { "bfr_driveway_default", "bfr_driveway_house", "bfr_driveway_driveway" }, name = "GREEN HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "The driveway, garage, living room, and bedroom with a dropdown spot on the balcony. M14 wallbuy and nades." }
+	{ id = "driveway", zones = "Default, House Only, Driveway", image = "bfr_driveway_list", listImage = "bfr_driveway_list", zoneImages = { "bfr_driveway_default", "bfr_driveway_house", "bfr_driveway_driveway" }, name = "GREEN HOUSE", mapkey = "nuked", map = "zm_nuked", loc = "nuked", group = "zsurvival", gametype = "zstandard", desc = "The driveway, garage, living room, and bedroom with a dropdown spot on the balcony. M14 wallbuy and nades." },
+	{ id = "trenches", isNew = true, zones = "Default, Gen 3 Trench", image = "bfr_trenches_list", listImage = "bfr_trenches_list", zoneImages = { "bfr_trenches_default", "bfr_trenches_gen3" }, name = "TRENCHES", mapkey = "tomb", map = "zm_tomb", loc = "tomb", group = "zclassic", gametype = "zclassic", desc = "The two trenches off the spawn room. Gen 2: Remington and claymores. Gen 3: B23R, fire tunnel shut." }
 }
 -- rooms.json end: Rooms
 
@@ -1701,7 +1702,8 @@ CoD.BFR.Maps = {
 	{ key = "nuked", image = "menu_zm_nuked_zsurvival_nuked", name = "NUKETOWN" },
 	{ key = "dierise", image = "menu_zm_highrise_zclassic_rooftop", name = "DIE RISE" },
 	{ key = "buried", image = "menu_zm_buried_zclassic_processing", name = "BURIED" },
-	{ key = "prison", image = "menu_zm_prison_zclassic_prison", name = "MOB OF THE DEAD" }
+	{ key = "prison", image = "menu_zm_prison_zclassic_prison", name = "MOB OF THE DEAD" },
+	{ key = "tomb", image = "menu_zm_tomb_zclassic_tomb", name = "ORIGINS" }  -- (v1.3; the picture's name guessed from the others' pattern)
 }
 
 CoD.BFR.MapName = function ( key )
@@ -2348,7 +2350,8 @@ CoD.BFR.RoomSettings = {
 	cellblock = { round = -1, health = 100, walkers = 1 },
 	cdstreet = { round = -1, health = 100, walkers = 1 },
 	yellowhouse = { round = -1, health = 150, walkers = 0, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", noPower = { [0] = true } },
-	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } }
+	driveway = { round = -1, health = 100, walkers = 1, zoneWalkers = { [1] = 0 }, power = 0, powerLabel = "POWER", powerHint = "Double Tap and the Mystery Box.", zoneHealth = { [1] = 150 } },
+	trenches = { round = -1, health = 100, walkers = 0 }
 }
 -- rooms.json end: RoomSettings
 

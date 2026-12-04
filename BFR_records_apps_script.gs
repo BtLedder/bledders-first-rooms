@@ -82,6 +82,9 @@ const MAPS = [
     ['yellowhouse', 'Yellow House', ['Default', 'Whole House']],
     ['driveway', 'Green House', ['Default', 'House Only', 'Driveway']],
   ] },
+  { name: 'Origins', colour: '#a16207', rooms: [
+    ['trenches', 'Trenches', ['Default', 'Gen 3 Trench']],
+  ] },
 ];
 // rooms.json end: MAPS
 const OTHER_MAP = 'Other Maps';
@@ -150,6 +153,7 @@ const ROOM_MAPS = {
   cdstreet: 'zm_prison',
   yellowhouse: 'zm_nuked',
   driveway: 'zm_nuked',
+  trenches: 'zm_tomb',
 };
 // rooms.json end: ROOM_MAPS
 

@@ -1504,6 +1504,12 @@ fr_register_challenges()
     if ( isdefined( f ) )
         [[ f ]]();
 
+    // The Trenches (Origins, v1.3): BFR_trenches.gsc.
+    f = getfunction( "scripts/zm/bfr_trenches", "tr_register" );
+
+    if ( isdefined( f ) )
+        [[ f ]]();
+
     ch = fr_add_challenge( "diner", "Diner", "transit", "Diner", "zm_transit", "transit", "zclassic", "zclassic" );
     ch.defaults["round"] = -1;    // with Double Tap: 10 for 1-2 players, 15 for 3-4 (otherwise 10)
     ch.dt_with_power = 1;         // power on turns on Double Tap (where Speed Cola was)
@@ -1788,6 +1794,10 @@ fr_detect_mapkey()
     // Nuketown (it only has the one mode).
     if ( mapname == "zm_nuked" )
         return "nuked";
+
+    // Origins' normal game.
+    if ( mapname == "zm_tomb" && ( loc == "tomb" || loc == "" || loc == "default" ) )
+        return "tomb";
 
     return undefined;
 }

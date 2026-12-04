@@ -81,6 +81,9 @@ material,bfr_driveway_default
 material,bfr_driveway_house
 material,bfr_driveway_driveway
 material,bfr_driveway_list
+material,bfr_trenches_default
+material,bfr_trenches_gen3
+material,bfr_trenches_list
 // rooms.json end: materials
 
 // The Leaderboards' play mark for records with a film.

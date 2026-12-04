@@ -6,7 +6,8 @@
     {"key": "transit", "name": "Diner", "colour": "#7c3aed", "rooms": ["diner", "garage", "warehouse"]},
     {"key": "buried", "name": "Buried", "colour": "#b45309", "rooms": ["candy", "church"]},
     {"key": "prison", "name": "Mob of the Dead", "colour": "#2563eb", "rooms": ["cdstreet", "cellblock"]},
-    {"key": "nuked", "name": "Nuketown", "colour": "#0d9488", "rooms": ["yellowhouse", "driveway"]}
+    {"key": "nuked", "name": "Nuketown", "colour": "#0d9488", "rooms": ["yellowhouse", "driveway"]},
+    {"key": "tomb", "name": "Origins", "colour": "#a16207", "rooms": ["trenches"]}
   ],
   "rooms": [
     {
@@ -138,7 +139,6 @@
       "id": "warehouse",
       "name": "Warehouse",
       "menuName": "WAREHOUSE",
-      "isNew": true,
       "mapkey": "transit",
       "map": "zm_transit",
       "loc": "transit",
@@ -221,6 +221,24 @@
         {"name": "Default", "splits": "driveway/splits.txt", "best": "dw_best_", "image": "bfr_driveway_default"},
         {"name": "House Only", "splits": "driveway/splits_zone_a.txt", "best": "dw_a_best_", "image": "bfr_driveway_house", "health": 150, "walkers": 0},
         {"name": "Driveway", "splits": "driveway/splits_zone_b.txt", "best": "dw_b_best_", "image": "bfr_driveway_driveway"}
+      ]
+    },
+    {
+      "id": "trenches",
+      "name": "Trenches",
+      "menuName": "TRENCHES",
+      "isNew": true,
+      "mapkey": "tomb",
+      "map": "zm_tomb",
+      "loc": "tomb",
+      "group": "zclassic",
+      "gametype": "zclassic",
+      "desc": "The two trenches off the spawn room. Gen 2: Remington and claymores. Gen 3: B23R, fire tunnel shut.",
+      "listImage": "bfr_trenches_list",
+      "settings": {"round": -1, "health": 100, "walkers": 0},
+      "zones": [
+        {"name": "Default", "splits": "trenches/splits.txt", "best": "tr_best_", "image": "bfr_trenches_default"},
+        {"name": "Gen 3 Trench", "splits": "trenches/splits_zone_a.txt", "best": "tr_a_best_", "image": "bfr_trenches_gen3"}
       ]
     }
   ]

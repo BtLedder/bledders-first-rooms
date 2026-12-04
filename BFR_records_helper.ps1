@@ -1627,6 +1627,8 @@ $PBFiles = @{
     'driveway|Default' = 'driveway\splits.txt'
     'driveway|House Only' = 'driveway\splits_zone_a.txt'
     'driveway|Driveway' = 'driveway\splits_zone_b.txt'
+    'trenches|Default' = 'trenches\splits.txt'
+    'trenches|Gen 3 Trench' = 'trenches\splits_zone_a.txt'
 }
 # rooms.json end: PBFiles
 
@@ -2285,6 +2287,7 @@ $RoomNames = @{
     cdstreet = @('C-D Street', @('Default', 'M14 Side', 'Olympia Side'))
     yellowhouse = @('Yellow House', @('Default', 'Whole House'))
     driveway = @('Green House', @('Default', 'House Only', 'Driveway'))
+    trenches = @('Trenches', @('Default', 'Gen 3 Trench'))
 }
 # rooms.json end: RoomNames
 $MapNames = @{
