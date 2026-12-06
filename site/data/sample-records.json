@@ -200,7 +200,7 @@
        ]
       },
       {
-       "zone": "Both Sides",
+       "zone": "Full Room",
        "own": false,
        "cells": [
         null,
@@ -266,7 +266,7 @@
        ]
       },
       {
-       "zone": "Both Sides",
+       "zone": "Full Room",
        "own": false,
        "cells": [
         {
@@ -503,7 +503,7 @@
        ]
       },
       {
-       "zone": "Both Sides",
+       "zone": "Full Room",
        "own": false,
        "cells": [
         null,
@@ -812,7 +812,7 @@
        ]
       },
       {
-       "zone": "House Only",
+       "zone": "Full Room",
        "own": false,
        "cells": [
         null,

@@ -56,7 +56,7 @@
           "zones": [
             "Default",
             "Roof",
-            "Both Sides"
+            "Full Room"
           ],
           "coopOnly": [],
           "isNew": false
@@ -68,7 +68,7 @@
           "zones": [
             "Default",
             "Alley",
-            "Both Sides"
+            "Full Room"
           ],
           "coopOnly": [],
           "isNew": false
@@ -103,7 +103,7 @@
             "Double Side",
             "M14 Side",
             "Olympia Side",
-            "Both Sides"
+            "Full Room"
           ],
           "coopOnly": [
             "Double Side"
@@ -173,14 +173,31 @@
         {
           "id": "driveway",
           "name": "Green House",
-          "desc": "The driveway, garage, living room, and bedroom with a dropdown spot on the balcony. M14 wallbuy and nades.",
+          "desc": "The green house only: three ways in, the kitchen door, the balcony and the hole above the garage. M14 wallbuy and nades.",
           "zones": [
             "Default",
-            "House Only",
-            "Driveway"
+            "Driveway",
+            "Full Room"
           ],
           "coopOnly": [],
           "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "Origins",
+      "colour": "#a16207",
+      "rooms": [
+        {
+          "id": "trenches",
+          "name": "Trenches",
+          "desc": "The two trenches off the spawn room. Gen 2: Remington and claymores. Gen 3: M14 and nades.",
+          "zones": [
+            "Gen 2",
+            "Gen 3"
+          ],
+          "coopOnly": [],
+          "isNew": true
         }
       ]
     }
