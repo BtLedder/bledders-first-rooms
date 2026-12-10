@@ -133,7 +133,7 @@
       "rooms": [
         {
           "id": "cdstreet",
-          "name": "C-D Street",
+          "name": "CD Street",
           "desc": "The street between cell blocks C and D, the library, and broadway. M14, nades and the Olympia.",
           "zones": [
             "Default",
