@@ -60,6 +60,14 @@
     <div class="recent" id="recent"></div>
   </section>
 
+  <section id="topWrap" hidden>
+    <h2>Top players</h2>
+    <p class="note">Rated out of 100 by how close each player is to the record in every room. Boards many
+      teams have played count the most. Each top 10 gets glowing eyes in game: ALL blue, 1P purple, 2P red,
+      3P yellow, 4P green.</p>
+    <ol class="top-players" id="top"></ol>
+  </section>
+
   <section>
     <h2>The maps</h2>
     <div class="maps" id="maps"></div>
@@ -127,6 +135,17 @@
         '<div class="when">' + BFR.ago(r.date) + '</div></a>';
     }).join('');
     document.getElementById('recentWrap').hidden = false;
+    return d;
+  }).then(function (d) {
+    // The top 10 by rating (records script v1.5 on; none before it, and the section stays hidden).
+    if (!d || !d.ratings || !d.ratings.length) { return; }
+    // (No rank names: Braeden, Dec 10. Just how many world records they hold.)
+    document.getElementById('top').innerHTML = d.ratings.slice(0, 10).map(function (r) {
+      return '<li><span class="place">' + r.p + '</span><span class="name">' + esc(r.n) +
+        '<small>' + (r.w ? r.w + ' world record' + (r.w === 1 ? '' : 's') : '') + '</small></span>' +
+        '<span class="rating">' + Number(r.r).toFixed(1) + '</span></li>';
+    }).join('');
+    document.getElementById('topWrap').hidden = false;
   }).catch(function () { /* No records: the page still works without them. */ });
 })();
 </script>
