@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BFR Players</title>
+<meta name="description" content="Bledder's First Rooms player ratings: the top 10 lists and every player's profile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* The ALL / 1P-4P switch (same look as the records page's) */
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.seg { display: inline-flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg button {
+  border: 0; background: transparent; height: 32px; min-width: 48px; padding: 0 10px; border-radius: 7px;
+  font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #1a1205; }
+.find { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+.find input {
+  width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--text); padding: 0 12px; font: inherit; outline: none;
+}
+.find input:focus { border-color: var(--gold); }
+
+/* The list */
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 760px; }
+.board li a {
+  display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 16px; color: var(--text); text-decoration: none;
+}
+.board li a:hover { border-color: var(--muted); }
+.board li.top a { background: linear-gradient(90deg, color-mix(in srgb, var(--eye) 12%, var(--panel)), var(--panel) 60%); }
+.board li:first-child a { border-color: var(--gold); }
+.board .place { width: 28px; color: var(--gold); font: 700 18px/1 Oswald, sans-serif; text-align: center; flex: none; }
+.board li:not(.top) .place { color: var(--faint); }
+.board .who { flex: 1; min-width: 0; }
+.board .who b { font-weight: 600; font-size: 16px; }
+.board .who small { display: block; color: var(--faint); font-size: 12px; }
+.board .rating { font: 700 22px/1 Oswald, sans-serif; flex: none; }
+.board .cut { list-style: none; color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .12em;
+  padding: 10px 4px 4px; border-top: 1px dashed var(--line); margin-top: 6px; }
+.more { margin-top: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; max-width: 760px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--eye); margin-left: 4px; }
+
+/* A profile */
+.back { display: inline-block; margin: 24px 0 4px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; }
+.back:hover { color: var(--text); }
+.pcard {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 10px; padding: 18px 22px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--eye) 16%, var(--panel)), var(--panel) 55%);
+}
+.pcard .id { flex: 1; min-width: 200px; }
+.pcard h1 { font-size: clamp(30px, 6vw, 46px); margin: 0 0 6px; text-transform: none; overflow-wrap: anywhere; }
+.pcard h1 img.flag { width: .62em; height: .465em; margin-left: 14px; vertical-align: .1em; }
+.pcard .tops { display: flex; gap: 6px; flex-wrap: wrap; }
+.pcard .tops span { font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px;
+  color: #0d0f13; background: var(--eye); }
+.pcard .tops em { font-style: normal; color: var(--muted); font-size: 13px; }
+.pstats { display: flex; gap: 8px; }
+.pstats div { text-align: center; min-width: 92px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.pstats small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+.pstats b { font: 700 28px/1.2 Oswald, sans-serif; }
+.pstats b.first { color: var(--gold); }
+.places { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.places a { text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.places a:hover { border-color: var(--muted); }
+.places small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+.places b { font: 700 20px/1.3 Oswald, sans-serif; }
+.places span { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.places .none b { color: var(--faint); }
+@media (max-width: 560px) { .places { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pstats div { min-width: 0; flex: 1; } .pstats { width: 100%; } }
+.pb { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.pb th { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  background: var(--panel-2); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.pb td { padding: 9px 12px; border-top: 1px solid var(--line); }
+.pb tr:first-child td { border-top: 0; }
+.pb .c { text-align: center; }
+.pb td.room { font-weight: 600; border-left: 3px solid var(--c); }
+.pb td.room a { color: var(--text); text-decoration: none; }
+.pb td.room a:hover { color: var(--gold); }
+.pb td.zone { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.pb td.round { font: 600 18px/1 Oswald, sans-serif; }
+.pb .wr { font: 700 12px/1 Inter, sans-serif; letter-spacing: .08em; color: #1a1205; background: var(--gold); border-radius: 6px; padding: 3px 7px; }
+.pbhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 30px 0 12px; }
+.pbhead h2 { margin: 0; flex: 1; }
+.msg { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="./"><b>BFR</b> Bledder's First Rooms</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./">Home</a>
+    <a href="download.html">Download</a>
+    <a href="rooms.html">Rooms</a>
+    <a href="records.html">Records</a>
+    <a href="players.html" aria-current="page">Players</a>
+  </nav>
+</div></header>
+
+<main class="wrap" id="main">
+  <section class="hero" id="hero">
+    <div class="eyebrow">Player ratings</div>
+    <h1>Top players</h1>
+    <p class="lede">Rated out of 100 by how close each player is to the record in every room, the same lists as the
+      Players tab in game. Pick a player for their profile.</p>
+  </section>
+
+  <section id="lists">
+    <div class="tools">
+      <div class="seg" id="seg" role="group" aria-label="Which list">
+        <button type="button" data-l="0">ALL</button><button type="button" data-l="1">1P</button><button type="button" data-l="2">2P</button><button type="button" data-l="3">3P</button><button type="button" data-l="4">4P</button>
+      </div>
+      <form class="find" id="find" autocomplete="off">
+        <input id="q" list="names" type="search" placeholder="Find a player" aria-label="Find a player">
+        <datalist id="names"></datalist>
+      </form>
+    </div>
+    <p class="note" id="about"></p>
+    <ol class="board" id="board"><li class="msg">Loading the ratings…</li></ol>
+    <button type="button" class="btn more" id="more" hidden></button>
+    <div class="legend" id="legend" hidden></div>
+  </section>
+
+  <section id="profile" hidden></section>
+</main>
+
+<footer class="site-foot">
+  Bledder's First Rooms is a fan-made mod for Plutonium. Not affiliated with Activision or Treyarch.
+  · Flags from <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT).
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/countries.js"></script>
+<script>
+(function () {
+  var esc = BFR.esc;
+  var LISTS = ['ALL', '1P', '2P', '3P', '4P'];
+  var COLOURS = ['#9199a8', '#3b82f6', '#a855f7', '#ef4444', '#eab308', '#22c55e'];  // eye 0-5: none, blue, purple, red, yellow, green
+  var ABOUT = [
+    'Every board counts: each player count is weighted (solo the most) and so is each zone (Hard, Normal, Easy).',
+    'Solo boards only.', '2 player boards only.', '3 player boards only, from round 15.', '4 player boards only, from round 15.'
+  ];
+  var TOP = 10;
+  var data = null, rooms = {}, list = 0, showAll = false;
+  var key = function (n) { return String(n || '').trim().toLowerCase(); };
+
+  var lists = function () { return [data.ratings || []].concat(data.ratingsBy || [[], [], [], []]); };
+  // (The eye colours a player has from each top 10, as the game works them out: ALL's top 10 always; a player
+  // count's top 10 only with a Skull, an ALL rating of 30 (eyes only show on the skull icons).)
+  var skullAt = function () { return (data.iconAt && data.iconAt[2]) || 30; };
+  var topsOf = function (name) {
+    var all = lists(), mine = find(0, name), out = [];
+    all.forEach(function (l, only) {
+      var hit = l.slice(0, TOP).filter(function (r) { return key(r.n) === key(name); })[0];
+      if (hit && (only === 0 || (mine && mine.r >= skullAt()))) { out.push(only); }
+    });
+    return out;
+  };
+  var find = function (only, name) {
+    return (lists()[only] || []).filter(function (r) { return key(r.n) === key(name); })[0] || null;
+  };
+
+  // ---- The lists ----
+  var showList = function () {
+    var l = lists()[list] || [];
+    document.querySelectorAll('#seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.l) === list));
+    });
+    document.getElementById('about').textContent = ABOUT[list] +
+      (list ? ' Its top 10 get ' + BFR.EYES[list + 1] + ' eyes in game (with a Skull icon).' : ' Its top 10 get blue eyes in game.');
+    var shown = showAll ? l : l.slice(0, TOP);
+    var html = shown.map(function (r, i) {
+      // (The icon is always their ALL one: a player count's list has the same short keys.)
+      var a = find(0, r.n) || r;
+      var top = i < TOP;
+      var sub = list === 0 ? (r.w ? r.w + ' world record' + (r.w === 1 ? '' : 's') : 'No world records')
+        : (r.w ? r.w + ' ' + LISTS[list] + ' world record' + (r.w === 1 ? '' : 's') + ' · ' : '') + 'ALL rating ' + Number(a.r).toFixed(1);
+      return (i === TOP ? '<li class="cut">Outside the top 10</li>' : '') +
+        '<li class="' + (top ? 'top' : '') + '" style="--eye:' + COLOURS[list + 1] + '"><a href="' + BFR.profileLink(r.n) + '">' +
+        '<span class="place">' + r.p + '</span>' + BFR.rankImg(a, 40) +
+        '<span class="who"><b>' + esc(r.n) + '</b>' + BFR.flagImg(a.c || r.c) + '<small>' + sub + '</small></span>' +
+        '<span class="rating">' + Number(r.r).toFixed(1) + '</span></a></li>';
+    }).join('');
+    document.getElementById('board').innerHTML = html || '<li class="msg">No ' + LISTS[list] + ' ratings yet.</li>';
+    var more = document.getElementById('more');
+    more.hidden = l.length <= TOP;
+    more.textContent = showAll ? 'Show the top 10 only' : 'Show all ' + l.length + ' players';
+  };
+
+  var legend = function () {
+    var at = data.iconAt || [0, 15, 30, 50, 70];
+    document.getElementById('legend').innerHTML = at.map(function (need, i) {
+      return '<span>' + BFR.rankImg({ i: i + 1 }, 26) + (need ? need + '+' : 'Start') + '</span>';
+    }).join('') + LISTS.map(function (n, i) {
+      return '<span style="--eye:' + COLOURS[i + 1] + '"><i></i>' + n + ' top 10</span>';
+    }).join('');
+    document.getElementById('legend').hidden = false;
+  };
+
+  // ---- A profile ----
+  var pbOnly = 0;
+  var showProfile = function (name) {
+    var me = find(0, name);
+    var box = document.getElementById('profile');
+    var back = '<a class="back" href="players.html#' + LISTS[list] + '">‹ All players</a>';
+    if (!me) {
+      box.innerHTML = back + '<p class="msg">No rating for "' + esc(name) + '" yet. A player shows up here after a run past round 10 on the records.</p>';
+      return;
+    }
+    document.title = me.n + ' · BFR Players';
+    var x = BFR.iconOf(me);
+    var tops = topsOf(me.n);
+    var topLine = tops.length ? tops.map(function (only) {
+      return '<span style="--eye:' + COLOURS[only + 1] + '">TOP 10 ' + LISTS[only] + '</span>';
+    }).join('') : '<em>Not in a top 10 yet</em>';
+    var places = LISTS.map(function (n, only) {
+      var r = find(only, me.n);
+      return '<a href="players.html#' + n + '" class="' + (r ? '' : 'none') + '"><small>' + n + '</small>' +
+        (r ? '<b>#' + r.p + '</b><span>' + Number(r.r).toFixed(1) + '</span>' : '<b>-</b>') + '</a>';
+    }).join('');
+    box.innerHTML = back +
+      '<div class="pcard" style="--eye:' + COLOURS[x.eye || 0] + '">' + BFR.rankImg(me, 96) +
+        '<div class="id"><h1>' + esc(me.n) + BFR.flagImg(me.c) + '</h1><div class="tops">' + topLine + '</div></div>' +
+        '<div class="pstats"><div><small>RATING</small><b>' + Number(me.r).toFixed(1) + '</b></div>' +
+        '<div><small>PLACE</small><b class="' + (me.p === 1 ? 'first' : '') + '">#' + me.p + '</b></div>' +
+        '<div><small>RECORDS</small><b>' + (me.w || 0) + '</b></div></div>' +
+      '</div>' +
+      '<h2>Place on each list</h2><div class="places">' + places + '</div>' +
+      '<div class="pbhead"><h2 id="pbCount">Personal bests</h2><div class="seg" id="pbSeg">' +
+        LISTS.map(function (n, i) { return '<button type="button" data-l="' + i + '">' + n + '</button>'; }).join('') +
+      '</div></div><div id="pbBody"></div>' +
+      '<p class="note">Runs past round 10 on default settings, from the records sheet. Pick a room for its world records.</p>';
+    box.querySelectorAll('#pbSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { pbOnly = Number(b.dataset.l); showBests(me); });
+    });
+    showBests(me);
+  };
+
+  var showBests = function (me) {
+    document.querySelectorAll('#pbSeg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.l) === pbOnly));
+    });
+    // (b: [room id, zone, players, round, 1 if theirs is the record]; world records first, then the highest rounds.)
+    var boards = (me.b || []).filter(function (b) { return !pbOnly || Math.min(b[2], 4) === pbOnly; }).slice().sort(function (a, b) {
+      return (b[4] - a[4]) || (b[3] - a[3]) || String(a[0] + a[1]).localeCompare(String(b[0] + b[1]));
+    });
+    document.getElementById('pbCount').textContent = 'Personal bests · ' + boards.length + ' board' + (boards.length === 1 ? '' : 's');
+    if (!boards.length) {
+      document.getElementById('pbBody').innerHTML = '<p class="msg">No ' + (pbOnly ? pbOnly + 'P ' : '') + 'runs past round 10 on the records yet.</p>';
+      return;
+    }
+    document.getElementById('pbBody').innerHTML = '<table class="pb"><thead><tr><th>Room</th><th>Zone</th>' +
+      '<th class="c">Players</th><th class="c">Round</th><th class="c"></th></tr></thead><tbody>' +
+      boards.map(function (b) {
+        var room = rooms[b[0]] || { name: b[0], colour: '#6b7280' };
+        return '<tr><td class="room" style="--c:' + room.colour + '"><a href="records.html#' + esc(b[0]) + '">' + esc(room.name) + '</a></td>' +
+          '<td class="zone">' + esc(b[1]) + '</td><td class="c">' + b[2] + 'P</td><td class="c round">' + b[3] + '</td>' +
+          '<td class="c">' + (b[4] ? '<span class="wr">WR</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  };
+
+  // ---- Which view: players.html#ALL (or #1P-#4P) for a list, players.html#p=<name> for a profile ----
+  var route = function () {
+    if (!data) { return; }
+    var h = decodeURIComponent(location.hash.slice(1));
+    var prof = /^p=/.test(h) ? h.slice(2) : null;
+    if (!prof && LISTS.indexOf(h.toUpperCase()) >= 0) { list = LISTS.indexOf(h.toUpperCase()); showAll = false; }
+    document.getElementById('hero').hidden = !!prof;
+    document.getElementById('lists').hidden = !!prof;
+    document.getElementById('profile').hidden = !prof;
+    if (prof) { pbOnly = 0; showProfile(prof); window.scrollTo(0, 0); } else { document.title = 'BFR Players'; showList(); }
+  };
+
+  document.querySelectorAll('#seg button').forEach(function (b) {
+    b.addEventListener('click', function () { location.hash = LISTS[Number(b.dataset.l)]; });
+  });
+  document.getElementById('more').addEventListener('click', function () { showAll = !showAll; showList(); });
+  var q = document.getElementById('q');
+  var go = function (e) {
+    if (e) { e.preventDefault(); }
+    var r = find(0, q.value) || (data.ratings || []).filter(function (x) { return key(x.n).indexOf(key(q.value)) >= 0; })[0];
+    if (q.value.trim() && r) { q.value = ''; location.hash = 'p=' + encodeURIComponent(r.n); }
+  };
+  document.getElementById('find').addEventListener('submit', go);
+  q.addEventListener('change', function () { if (find(0, q.value)) { go(); } });
+  window.addEventListener('hashchange', route);
+
+  Promise.all([BFR.loadRecords(), BFR.loadRooms()]).then(function (res) {
+    data = res[0];
+    res[1].maps.forEach(function (m) { m.rooms.forEach(function (r) { rooms[r.id] = { name: r.name, colour: m.colour }; }); });
+    if (!data.ratings || !data.ratings.length) {
+      document.getElementById('board').innerHTML = '<li class="msg">No ratings yet.</li>';
+      return;
+    }
+    document.getElementById('names').innerHTML = data.ratings.map(function (r) { return '<option value="' + esc(r.n) + '">'; }).join('');
+    legend();
+    route();
+  }).catch(function () {
+    document.getElementById('board').innerHTML = '<li class="msg">Couldn\'t load the ratings right now. Try again in a minute.</li>';
+  });
+})();
+</script>
+</body>
+</html>

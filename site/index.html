@@ -36,6 +36,7 @@
     <a href="download.html">Download</a>
     <a href="rooms.html">Rooms</a>
     <a href="records.html">Records</a>
+    <a href="players.html">Players</a>
   </nav>
 </div></header>
 
@@ -66,6 +67,7 @@
       teams have played count the most. Each top 10 gets glowing eyes in game: ALL blue, 1P purple, 2P red,
       3P yellow, 4P green.</p>
     <ol class="top-players" id="top"></ol>
+    <div class="actions" id="topMore" hidden><a class="btn" href="players.html">All top 10s and player profiles</a></div>
   </section>
 
   <section>
@@ -102,6 +104,7 @@
 
 <script src="assets/config.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/countries.js"></script>
 <script>
 (function () {
   var esc = BFR.esc;
@@ -141,11 +144,13 @@
     if (!d || !d.ratings || !d.ratings.length) { return; }
     // (No rank names: Braeden, Dec 10. Just how many world records they hold.)
     document.getElementById('top').innerHTML = d.ratings.slice(0, 10).map(function (r) {
-      return '<li><span class="place">' + r.p + '</span><span class="name">' + esc(r.n) +
-        '<small>' + (r.w ? r.w + ' world record' + (r.w === 1 ? '' : 's') : '') + '</small></span>' +
+      return '<li><span class="place">' + r.p + '</span>' + BFR.rankImg(r, 34) +
+        '<a class="name" href="' + BFR.profileLink(r.n) + '">' + esc(r.n) + BFR.flagImg(r.c) +
+        '<small>' + (r.w ? r.w + ' world record' + (r.w === 1 ? '' : 's') : '') + '</small></a>' +
         '<span class="rating">' + Number(r.r).toFixed(1) + '</span></li>';
     }).join('');
     document.getElementById('topWrap').hidden = false;
+    document.getElementById('topMore').hidden = false;
   }).catch(function () { /* No records: the page still works without them. */ });
 })();
 </script>

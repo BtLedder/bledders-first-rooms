@@ -926,91 +926,1564 @@
  "ratings": [
   {
    "n": "ExampleOne",
-   "r": 90.2,
+   "r": 91.0,
    "i": 5,
    "p": 1,
-   "w": 22,
-   "t": 1
+   "w": 3,
+   "t": 1,
+   "e": 1,
+   "si": 5,
+   "se": 1,
+   "c": "us",
+   "b": [
+    [
+     "cdstreet",
+     "M14 Side",
+     1,
+     14,
+     0
+    ],
+    [
+     "corridor",
+     "Olympia Side",
+     1,
+     13,
+     1
+    ],
+    [
+     "topbarn",
+     "Default",
+     2,
+     15,
+     1
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     2,
+     38,
+     1
+    ],
+    [
+     "diner",
+     "Roof",
+     2,
+     18,
+     0
+    ]
+   ]
   },
   {
    "n": "SamplePlayer",
-   "r": 79.4,
+   "r": 85.8,
    "i": 5,
    "p": 2,
-   "w": 14,
-   "t": 1
+   "w": 4,
+   "t": 1,
+   "e": 1,
+   "si": 5,
+   "se": 1,
+   "c": "gb-eng",
+   "b": [
+    [
+     "corridor",
+     "Olympia Side",
+     1,
+     30,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     3,
+     22,
+     1
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     2,
+     23,
+     1
+    ],
+    [
+     "warehouse",
+     "Olympia Side",
+     2,
+     15,
+     0
+    ],
+    [
+     "corridor",
+     "Default",
+     2,
+     24,
+     0
+    ],
+    [
+     "candy",
+     "M14 Side",
+     2,
+     38,
+     0
+    ],
+    [
+     "cellblock",
+     "Default",
+     2,
+     40,
+     1
+    ],
+    [
+     "topbarn",
+     "Default",
+     1,
+     22,
+     0
+    ],
+    [
+     "garage",
+     "Alley",
+     1,
+     16,
+     0
+    ],
+    [
+     "warehouse",
+     "M14 Side",
+     2,
+     42,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Default",
+     3,
+     39,
+     1
+    ],
+    [
+     "yellowhouse",
+     "Whole House",
+     1,
+     18,
+     0
+    ]
+   ]
   },
   {
-   "n": "DemoName",
-   "r": 76.1,
+   "n": "DemoKing",
+   "r": 82.9,
    "i": 5,
    "p": 3,
-   "w": 18,
-   "t": 1
+   "w": 4,
+   "t": 1,
+   "e": 1,
+   "si": 5,
+   "se": 3,
+   "c": "nl",
+   "b": [
+    [
+     "garage",
+     "Alley",
+     2,
+     31,
+     1
+    ],
+    [
+     "driveway",
+     "Driveway",
+     1,
+     42,
+     0
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     2,
+     15,
+     0
+    ],
+    [
+     "corridor",
+     "M14 Side",
+     1,
+     41,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     1,
+     14,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     1,
+     39,
+     1
+    ],
+    [
+     "trenches",
+     "Gen 2",
+     2,
+     33,
+     1
+    ],
+    [
+     "cdstreet",
+     "Default",
+     2,
+     33,
+     1
+    ]
+   ]
   },
   {
    "n": "TestRunner",
-   "r": 75.8,
+   "r": 78.7,
    "i": 5,
    "p": 4,
-   "w": 9,
-   "t": 1
+   "w": 2,
+   "t": 1,
+   "e": 1,
+   "si": 5,
+   "se": 1,
+   "c": "de",
+   "b": [
+    [
+     "warehouse",
+     "M14 Side",
+     3,
+     26,
+     1
+    ],
+    [
+     "candy",
+     "Olympia Side",
+     4,
+     42,
+     1
+    ],
+    [
+     "garage",
+     "Default",
+     2,
+     36,
+     0
+    ]
+   ]
   },
   {
-   "n": "PlayerFive",
-   "r": 70.3,
+   "n": "MadeUpMax",
+   "r": 72.1,
    "i": 5,
    "p": 5,
-   "w": 5,
-   "t": 1
+   "w": 1,
+   "t": 1,
+   "e": 1,
+   "si": 3,
+   "se": 1,
+   "c": "ca",
+   "b": [
+    [
+     "candy",
+     "M14 Side",
+     1,
+     25,
+     0
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     1,
+     42,
+     0
+    ],
+    [
+     "church",
+     "M14 Side",
+     1,
+     27,
+     1
+    ],
+    [
+     "cdstreet",
+     "Default",
+     1,
+     37,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     2,
+     31,
+     0
+    ],
+    [
+     "diner",
+     "Full Room",
+     3,
+     43,
+     0
+    ],
+    [
+     "topbarn",
+     "Default",
+     3,
+     14,
+     0
+    ],
+    [
+     "corridor",
+     "M14 Side",
+     4,
+     36,
+     0
+    ],
+    [
+     "diner",
+     "Default",
+     2,
+     17,
+     0
+    ]
+   ]
   },
   {
-   "n": "MadeUpSix",
-   "r": 68.0,
+   "n": "PretendPete",
+   "r": 69.3,
    "i": 4,
    "p": 6,
-   "w": 20,
-   "t": 1
+   "w": 4,
+   "t": 1,
+   "e": 1,
+   "si": 4,
+   "se": 1,
+   "c": "au",
+   "b": [
+    [
+     "topbarn",
+     "Default",
+     2,
+     14,
+     1
+    ],
+    [
+     "warehouse",
+     "M14 Side",
+     2,
+     20,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Default",
+     1,
+     12,
+     1
+    ],
+    [
+     "garage",
+     "Full Room",
+     1,
+     35,
+     1
+    ],
+    [
+     "corridor",
+     "Olympia Side",
+     1,
+     33,
+     0
+    ],
+    [
+     "driveway",
+     "Driveway",
+     2,
+     18,
+     1
+    ]
+   ]
   },
   {
-   "n": "FakeSeven",
-   "r": 59.6,
+   "n": "NotARealName",
+   "r": 64.7,
    "i": 4,
    "p": 7,
-   "w": 7,
-   "t": 1
+   "w": 1,
+   "t": 1,
+   "e": 1,
+   "si": 4,
+   "se": 1,
+   "c": "br",
+   "b": [
+    [
+     "driveway",
+     "Default",
+     2,
+     21,
+     0
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     1,
+     44,
+     0
+    ],
+    [
+     "candy",
+     "Full Room",
+     3,
+     45,
+     0
+    ],
+    [
+     "diner",
+     "Default",
+     4,
+     44,
+     1
+    ],
+    [
+     "topbarn",
+     "Default",
+     3,
+     16,
+     0
+    ],
+    [
+     "corridor",
+     "Olympia Side",
+     1,
+     44,
+     0
+    ],
+    [
+     "church",
+     "Olympia Side",
+     1,
+     33,
+     0
+    ],
+    [
+     "garage",
+     "Full Room",
+     2,
+     45,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Default",
+     1,
+     25,
+     0
+    ],
+    [
+     "garage",
+     "Default",
+     4,
+     23,
+     0
+    ]
+   ]
   },
   {
-   "n": "EightDemo",
-   "r": 56.2,
+   "n": "FakeFrank",
+   "r": 59.4,
    "i": 4,
    "p": 8,
-   "w": 6,
-   "t": 1
+   "w": 3,
+   "t": 1,
+   "e": 1,
+   "si": 4,
+   "se": 1,
+   "c": "fr",
+   "b": [
+    [
+     "warehouse",
+     "Olympia Side",
+     1,
+     39,
+     0
+    ],
+    [
+     "warehouse",
+     "Double Side",
+     3,
+     33,
+     0
+    ],
+    [
+     "driveway",
+     "Driveway",
+     1,
+     16,
+     1
+    ],
+    [
+     "church",
+     "M14 Side",
+     1,
+     41,
+     1
+    ],
+    [
+     "church",
+     "Olympia Side",
+     1,
+     41,
+     0
+    ],
+    [
+     "shaft",
+     "Default",
+     2,
+     11,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Whole House",
+     3,
+     33,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     1,
+     18,
+     0
+    ],
+    [
+     "garage",
+     "Default",
+     4,
+     23,
+     0
+    ],
+    [
+     "candy",
+     "Default",
+     1,
+     38,
+     0
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     1,
+     16,
+     0
+    ],
+    [
+     "diner",
+     "Roof",
+     3,
+     36,
+     0
+    ],
+    [
+     "driveway",
+     "Full Room",
+     3,
+     16,
+     0
+    ],
+    [
+     "candy",
+     "Full Room",
+     1,
+     19,
+     1
+    ]
+   ]
   },
   {
-   "n": "NineSample",
-   "r": 50.4,
+   "n": "PlaceholderPat",
+   "r": 55.8,
    "i": 4,
    "p": 9,
-   "w": 3,
-   "t": 1
+   "w": 4,
+   "t": 1,
+   "e": 1,
+   "si": 4,
+   "se": 1,
+   "c": "se",
+   "b": [
+    [
+     "garage",
+     "Alley",
+     3,
+     17,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     1,
+     38,
+     0
+    ],
+    [
+     "church",
+     "M14 Side",
+     1,
+     24,
+     1
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     1,
+     29,
+     0
+    ],
+    [
+     "candy",
+     "M14 Side",
+     4,
+     31,
+     1
+    ],
+    [
+     "trenches",
+     "Gen 2",
+     2,
+     19,
+     1
+    ],
+    [
+     "topbarn",
+     "Default",
+     3,
+     33,
+     0
+    ],
+    [
+     "shaft",
+     "Default",
+     3,
+     44,
+     0
+    ],
+    [
+     "cellblock",
+     "Default",
+     2,
+     19,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     2,
+     43,
+     1
+    ]
+   ]
   },
   {
-   "n": "TenExample",
-   "r": 46.9,
-   "i": 3,
+   "n": "DummyDan",
+   "r": 52.0,
+   "i": 4,
    "p": 10,
-   "w": 2,
-   "t": 1
+   "w": 1,
+   "t": 1,
+   "e": 1,
+   "si": 4,
+   "se": 1,
+   "c": "us",
+   "b": [
+    [
+     "shaft",
+     "Default",
+     2,
+     14,
+     0
+    ],
+    [
+     "garage",
+     "Alley",
+     2,
+     44,
+     0
+    ],
+    [
+     "warehouse",
+     "Default",
+     4,
+     17,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     1,
+     26,
+     1
+    ],
+    [
+     "diner",
+     "Full Room",
+     1,
+     17,
+     0
+    ]
+   ]
   },
   {
-   "n": "ElevenTest",
-   "r": 42.3,
+   "n": "MockMia",
+   "r": 47.3,
    "i": 3,
    "p": 11,
-   "w": 6,
-   "t": 0
+   "w": 0,
+   "t": 0,
+   "e": 4,
+   "si": 3,
+   "se": 4,
+   "c": "pl",
+   "b": [
+    [
+     "yellowhouse",
+     "Default",
+     3,
+     28,
+     0
+    ],
+    [
+     "church",
+     "Default",
+     2,
+     41,
+     0
+    ],
+    [
+     "driveway",
+     "Full Room",
+     1,
+     44,
+     0
+    ],
+    [
+     "warehouse",
+     "Double Side",
+     1,
+     23,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "SampleSam",
+   "r": 44.3,
+   "i": 3,
+   "p": 12,
+   "w": 1,
+   "t": 0,
+   "e": 2,
+   "si": 3,
+   "se": 2,
+   "c": "",
+   "b": [
+    [
+     "cdstreet",
+     "M14 Side",
+     3,
+     26,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Default",
+     1,
+     30,
+     0
+    ],
+    [
+     "church",
+     "Default",
+     4,
+     20,
+     0
+    ],
+    [
+     "topbarn",
+     "Default",
+     3,
+     34,
+     1
+    ]
+   ]
+  },
+  {
+   "n": "ExampleEve",
+   "r": 37.8,
+   "i": 3,
+   "p": 13,
+   "w": 1,
+   "t": 0,
+   "e": 5,
+   "si": 3,
+   "se": 5,
+   "c": "ie",
+   "b": [
+    [
+     "warehouse",
+     "Olympia Side",
+     2,
+     43,
+     0
+    ],
+    [
+     "diner",
+     "Roof",
+     2,
+     23,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     1,
+     34,
+     1
+    ],
+    [
+     "driveway",
+     "Driveway",
+     2,
+     40,
+     0
+    ],
+    [
+     "diner",
+     "Default",
+     1,
+     35,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     2,
+     29,
+     0
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     1,
+     18,
+     0
+    ],
+    [
+     "diner",
+     "Full Room",
+     4,
+     25,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     1,
+     16,
+     0
+    ],
+    [
+     "church",
+     "M14 Side",
+     1,
+     22,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "DemoDee",
+   "r": 35.7,
+   "i": 3,
+   "p": 14,
+   "w": 3,
+   "t": 0,
+   "e": 4,
+   "si": 3,
+   "se": 4,
+   "c": "es",
+   "b": [
+    [
+     "candy",
+     "Double Side",
+     4,
+     22,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     1,
+     28,
+     0
+    ],
+    [
+     "garage",
+     "Alley",
+     3,
+     16,
+     0
+    ],
+    [
+     "driveway",
+     "Driveway",
+     1,
+     25,
+     1
+    ],
+    [
+     "church",
+     "M14 Side",
+     4,
+     18,
+     0
+    ],
+    [
+     "garage",
+     "Full Room",
+     1,
+     37,
+     0
+    ],
+    [
+     "corridor",
+     "M14 Side",
+     1,
+     19,
+     1
+    ],
+    [
+     "garage",
+     "Default",
+     3,
+     26,
+     0
+    ],
+    [
+     "corridor",
+     "Default",
+     1,
+     27,
+     1
+    ]
+   ]
+  },
+  {
+   "n": "TrialTom",
+   "r": 31.2,
+   "i": 3,
+   "p": 15,
+   "w": 1,
+   "t": 0,
+   "e": 0,
+   "si": 3,
+   "se": 0,
+   "c": "us",
+   "b": [
+    [
+     "candy",
+     "Full Room",
+     1,
+     28,
+     0
+    ],
+    [
+     "trenches",
+     "Gen 2",
+     1,
+     27,
+     1
+    ],
+    [
+     "warehouse",
+     "M14 Side",
+     1,
+     43,
+     0
+    ],
+    [
+     "candy",
+     "Olympia Side",
+     1,
+     43,
+     0
+    ],
+    [
+     "warehouse",
+     "Olympia Side",
+     2,
+     17,
+     0
+    ],
+    [
+     "candy",
+     "Double Side",
+     3,
+     38,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     2,
+     36,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "FillerFay",
+   "r": 26.6,
+   "i": 2,
+   "p": 16,
+   "w": 1,
+   "t": 0,
+   "e": 0,
+   "si": 2,
+   "se": 0,
+   "c": "gb-sct",
+   "b": [
+    [
+     "warehouse",
+     "Olympia Side",
+     1,
+     19,
+     1
+    ],
+    [
+     "church",
+     "Double Side",
+     3,
+     27,
+     0
+    ],
+    [
+     "warehouse",
+     "Double Side",
+     1,
+     16,
+     0
+    ],
+    [
+     "garage",
+     "Default",
+     2,
+     43,
+     0
+    ],
+    [
+     "driveway",
+     "Full Room",
+     1,
+     26,
+     0
+    ],
+    [
+     "warehouse",
+     "Default",
+     1,
+     40,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "StandInStu",
+   "r": 22.4,
+   "i": 2,
+   "p": 17,
+   "w": 0,
+   "t": 0,
+   "e": 0,
+   "si": 2,
+   "se": 0,
+   "c": "no",
+   "b": [
+    [
+     "candy",
+     "Double Side",
+     2,
+     31,
+     0
+    ],
+    [
+     "church",
+     "Olympia Side",
+     1,
+     24,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     1,
+     32,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "ProxyPia",
+   "r": 17.5,
+   "i": 2,
+   "p": 18,
+   "w": 2,
+   "t": 0,
+   "e": 0,
+   "si": 2,
+   "se": 0,
+   "c": "",
+   "b": [
+    [
+     "warehouse",
+     "Double Side",
+     1,
+     36,
+     1
+    ],
+    [
+     "candy",
+     "Default",
+     1,
+     25,
+     0
+    ],
+    [
+     "driveway",
+     "Full Room",
+     2,
+     20,
+     0
+    ],
+    [
+     "shaft",
+     "Default",
+     3,
+     35,
+     0
+    ],
+    [
+     "corridor",
+     "M14 Side",
+     3,
+     42,
+     0
+    ],
+    [
+     "garage",
+     "Default",
+     3,
+     20,
+     1
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     4,
+     43,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     3,
+     43,
+     0
+    ],
+    [
+     "topbarn",
+     "Default",
+     2,
+     43,
+     0
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     4,
+     12,
+     0
+    ],
+    [
+     "candy",
+     "Olympia Side",
+     2,
+     25,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "GhostGus",
+   "r": 14.5,
+   "i": 1,
+   "p": 19,
+   "w": 0,
+   "t": 0,
+   "e": 0,
+   "si": 1,
+   "se": 0,
+   "c": "mx",
+   "b": [
+    [
+     "church",
+     "Olympia Side",
+     1,
+     11,
+     0
+    ],
+    [
+     "diner",
+     "Roof",
+     1,
+     43,
+     0
+    ],
+    [
+     "cdstreet",
+     "Default",
+     1,
+     44,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Default",
+     3,
+     41,
+     0
+    ],
+    [
+     "candy",
+     "M14 Side",
+     1,
+     27,
+     0
+    ],
+    [
+     "corridor",
+     "Default",
+     4,
+     24,
+     0
+    ],
+    [
+     "church",
+     "Default",
+     3,
+     40,
+     0
+    ],
+    [
+     "shaft",
+     "Default",
+     2,
+     15,
+     0
+    ],
+    [
+     "driveway",
+     "Driveway",
+     3,
+     29,
+     0
+    ],
+    [
+     "driveway",
+     "Default",
+     2,
+     23,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     1,
+     32,
+     0
+    ],
+    [
+     "diner",
+     "Full Room",
+     3,
+     30,
+     0
+    ],
+    [
+     "candy",
+     "Default",
+     1,
+     11,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "NamelessNed",
+   "r": 8.8,
+   "i": 1,
+   "p": 20,
+   "w": 1,
+   "t": 0,
+   "e": 0,
+   "si": 1,
+   "se": 0,
+   "c": "fi",
+   "b": [
+    [
+     "diner",
+     "Roof",
+     1,
+     30,
+     0
+    ],
+    [
+     "warehouse",
+     "M14 Side",
+     2,
+     12,
+     0
+    ],
+    [
+     "driveway",
+     "Driveway",
+     1,
+     43,
+     0
+    ],
+    [
+     "candy",
+     "Olympia Side",
+     2,
+     28,
+     0
+    ],
+    [
+     "church",
+     "M14 Side",
+     1,
+     15,
+     0
+    ],
+    [
+     "candy",
+     "Double Side",
+     1,
+     44,
+     0
+    ],
+    [
+     "garage",
+     "Alley",
+     1,
+     19,
+     0
+    ],
+    [
+     "warehouse",
+     "Olympia Side",
+     3,
+     43,
+     0
+    ],
+    [
+     "cellblock",
+     "Default",
+     1,
+     34,
+     0
+    ],
+    [
+     "cdstreet",
+     "Olympia Side",
+     2,
+     36,
+     1
+    ],
+    [
+     "cdstreet",
+     "Default",
+     1,
+     42,
+     0
+    ],
+    [
+     "corridor",
+     "Olympia Side",
+     2,
+     30,
+     0
+    ],
+    [
+     "candy",
+     "M14 Side",
+     2,
+     33,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "ZedZero",
+   "r": 5.6,
+   "i": 1,
+   "p": 21,
+   "w": 0,
+   "t": 0,
+   "e": 0,
+   "si": 1,
+   "se": 0,
+   "c": "it",
+   "b": [
+    [
+     "shaft",
+     "Default",
+     1,
+     29,
+     0
+    ],
+    [
+     "church",
+     "Default",
+     1,
+     36,
+     0
+    ],
+    [
+     "church",
+     "Double Side",
+     4,
+     15,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     2,
+     28,
+     0
+    ],
+    [
+     "corridor",
+     "Olympia Side",
+     1,
+     17,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Whole House",
+     3,
+     29,
+     0
+    ],
+    [
+     "diner",
+     "Roof",
+     1,
+     26,
+     0
+    ],
+    [
+     "church",
+     "M14 Side",
+     2,
+     43,
+     0
+    ]
+   ]
+  },
+  {
+   "n": "RoundRita",
+   "r": 2,
+   "i": 1,
+   "p": 22,
+   "w": 1,
+   "t": 0,
+   "e": 0,
+   "si": 1,
+   "se": 0,
+   "c": "",
+   "b": [
+    [
+     "corridor",
+     "Default",
+     2,
+     19,
+     0
+    ],
+    [
+     "cdstreet",
+     "M14 Side",
+     1,
+     42,
+     1
+    ],
+    [
+     "warehouse",
+     "M14 Side",
+     2,
+     19,
+     0
+    ],
+    [
+     "diner",
+     "Default",
+     2,
+     32,
+     0
+    ],
+    [
+     "trenches",
+     "Gen 3",
+     1,
+     27,
+     0
+    ],
+    [
+     "yellowhouse",
+     "Whole House",
+     1,
+     30,
+     0
+    ],
+    [
+     "church",
+     "Olympia Side",
+     3,
+     36,
+     0
+    ],
+    [
+     "driveway",
+     "Full Room",
+     3,
+     21,
+     0
+    ],
+    [
+     "warehouse",
+     "Olympia Side",
+     2,
+     42,
+     0
+    ]
+   ]
   }
  ],
  "iconAt": [
@@ -1019,5 +2492,844 @@
   30,
   50,
   70
- ]
+ ],
+ "ratingsBy": [
+  [
+   {
+    "n": "DemoKing",
+    "r": 92.6,
+    "w": 1,
+    "c": "nl",
+    "p": 1,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 3
+   },
+   {
+    "n": "ExampleOne",
+    "r": 86.4,
+    "w": 1,
+    "c": "us",
+    "p": 2,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "SamplePlayer",
+    "r": 75.8,
+    "w": 0,
+    "c": "gb-eng",
+    "p": 3,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "PretendPete",
+    "r": 69.4,
+    "w": 2,
+    "c": "au",
+    "p": 4,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "MadeUpMax",
+    "r": 67.4,
+    "w": 1,
+    "c": "ca",
+    "p": 5,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 3,
+    "se": 1
+   },
+   {
+    "n": "PlaceholderPat",
+    "r": 56.1,
+    "w": 1,
+    "c": "se",
+    "p": 6,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "NotARealName",
+    "r": 54.0,
+    "w": 0,
+    "c": "br",
+    "p": 7,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "SampleSam",
+    "r": 50.7,
+    "w": 0,
+    "c": "",
+    "p": 8,
+    "t": 1,
+    "i": 3,
+    "e": 2,
+    "si": 3,
+    "se": 2
+   },
+   {
+    "n": "FakeFrank",
+    "r": 47.3,
+    "w": 3,
+    "c": "fr",
+    "p": 9,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "DummyDan",
+    "r": 45.5,
+    "w": 1,
+    "c": "us",
+    "p": 10,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "MockMia",
+    "r": 42.7,
+    "w": 0,
+    "c": "pl",
+    "p": 11,
+    "t": 0,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "TrialTom",
+    "r": 36.8,
+    "w": 1,
+    "c": "us",
+    "p": 12,
+    "t": 0,
+    "i": 3,
+    "e": 0,
+    "si": 3,
+    "se": 0
+   },
+   {
+    "n": "ExampleEve",
+    "r": 30.7,
+    "w": 1,
+    "c": "ie",
+    "p": 13,
+    "t": 0,
+    "i": 3,
+    "e": 5,
+    "si": 3,
+    "se": 5
+   },
+   {
+    "n": "DemoDee",
+    "r": 25.4,
+    "w": 3,
+    "c": "es",
+    "p": 14,
+    "t": 0,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "StandInStu",
+    "r": 24.9,
+    "w": 0,
+    "c": "no",
+    "p": 15,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "FillerFay",
+    "r": 24.2,
+    "w": 1,
+    "c": "gb-sct",
+    "p": 16,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "ProxyPia",
+    "r": 14.3,
+    "w": 1,
+    "c": "",
+    "p": 17,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "GhostGus",
+    "r": 12.3,
+    "w": 0,
+    "c": "mx",
+    "p": 18,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "NamelessNed",
+    "r": 9.8,
+    "w": 0,
+    "c": "fi",
+    "p": 19,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "ZedZero",
+    "r": 5.5,
+    "w": 0,
+    "c": "it",
+    "p": 20,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "RoundRita",
+    "r": 2.0,
+    "w": 1,
+    "c": "",
+    "p": 21,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   }
+  ],
+  [
+   {
+    "n": "SamplePlayer",
+    "r": 92.5,
+    "w": 2,
+    "c": "gb-eng",
+    "p": 1,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "TestRunner",
+    "r": 89.3,
+    "w": 0,
+    "c": "de",
+    "p": 2,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "MadeUpMax",
+    "r": 84.1,
+    "w": 0,
+    "c": "ca",
+    "p": 3,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 3,
+    "se": 1
+   },
+   {
+    "n": "DemoKing",
+    "r": 82.2,
+    "w": 3,
+    "c": "nl",
+    "p": 4,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 3
+   },
+   {
+    "n": "ExampleOne",
+    "r": 81.7,
+    "w": 2,
+    "c": "us",
+    "p": 5,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "NotARealName",
+    "r": 77.2,
+    "w": 0,
+    "c": "br",
+    "p": 6,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "PlaceholderPat",
+    "r": 58.9,
+    "w": 2,
+    "c": "se",
+    "p": 7,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "FakeFrank",
+    "r": 54.1,
+    "w": 0,
+    "c": "fr",
+    "p": 8,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "PretendPete",
+    "r": 52.0,
+    "w": 2,
+    "c": "au",
+    "p": 9,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "DummyDan",
+    "r": 48.8,
+    "w": 0,
+    "c": "us",
+    "p": 10,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "ExampleEve",
+    "r": 43.4,
+    "w": 0,
+    "c": "ie",
+    "p": 11,
+    "t": 0,
+    "i": 3,
+    "e": 5,
+    "si": 3,
+    "se": 5
+   },
+   {
+    "n": "MockMia",
+    "r": 41.2,
+    "w": 0,
+    "c": "pl",
+    "p": 12,
+    "t": 0,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "TrialTom",
+    "r": 38.5,
+    "w": 0,
+    "c": "us",
+    "p": 13,
+    "t": 0,
+    "i": 3,
+    "e": 0,
+    "si": 3,
+    "se": 0
+   },
+   {
+    "n": "StandInStu",
+    "r": 20.9,
+    "w": 0,
+    "c": "no",
+    "p": 14,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "FillerFay",
+    "r": 20.5,
+    "w": 0,
+    "c": "gb-sct",
+    "p": 15,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "ProxyPia",
+    "r": 19.6,
+    "w": 0,
+    "c": "",
+    "p": 16,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "GhostGus",
+    "r": 16.6,
+    "w": 0,
+    "c": "mx",
+    "p": 17,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "NamelessNed",
+    "r": 10.8,
+    "w": 1,
+    "c": "fi",
+    "p": 18,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "ZedZero",
+    "r": 5.4,
+    "w": 0,
+    "c": "it",
+    "p": 19,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "RoundRita",
+    "r": 1.5,
+    "w": 0,
+    "c": "",
+    "p": 20,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   }
+  ],
+  [
+   {
+    "n": "SamplePlayer",
+    "r": 100,
+    "w": 2,
+    "c": "gb-eng",
+    "p": 1,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "TestRunner",
+    "r": 95.3,
+    "w": 1,
+    "c": "de",
+    "p": 2,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "MadeUpMax",
+    "r": 71.4,
+    "w": 0,
+    "c": "ca",
+    "p": 3,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 3,
+    "se": 1
+   },
+   {
+    "n": "PlaceholderPat",
+    "r": 63.1,
+    "w": 0,
+    "c": "se",
+    "p": 4,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "NotARealName",
+    "r": 61.9,
+    "w": 0,
+    "c": "br",
+    "p": 5,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "FakeFrank",
+    "r": 56.2,
+    "w": 0,
+    "c": "fr",
+    "p": 6,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "DemoDee",
+    "r": 44.1,
+    "w": 0,
+    "c": "es",
+    "p": 7,
+    "t": 1,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "MockMia",
+    "r": 38.9,
+    "w": 0,
+    "c": "pl",
+    "p": 8,
+    "t": 1,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "SampleSam",
+    "r": 34.7,
+    "w": 1,
+    "c": "",
+    "p": 9,
+    "t": 1,
+    "i": 3,
+    "e": 2,
+    "si": 3,
+    "se": 2
+   },
+   {
+    "n": "FillerFay",
+    "r": 30.7,
+    "w": 0,
+    "c": "gb-sct",
+    "p": 10,
+    "t": 1,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "TrialTom",
+    "r": 23.7,
+    "w": 0,
+    "c": "us",
+    "p": 11,
+    "t": 0,
+    "i": 3,
+    "e": 0,
+    "si": 3,
+    "se": 0
+   },
+   {
+    "n": "ProxyPia",
+    "r": 19.0,
+    "w": 1,
+    "c": "",
+    "p": 12,
+    "t": 0,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "GhostGus",
+    "r": 16.9,
+    "w": 0,
+    "c": "mx",
+    "p": 13,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "NamelessNed",
+    "r": 10.5,
+    "w": 0,
+    "c": "fi",
+    "p": 14,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "ZedZero",
+    "r": 4.2,
+    "w": 0,
+    "c": "it",
+    "p": 15,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "RoundRita",
+    "r": 2.3,
+    "w": 0,
+    "c": "",
+    "p": 16,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   }
+  ],
+  [
+   {
+    "n": "NotARealName",
+    "r": 65.6,
+    "w": 1,
+    "c": "br",
+    "p": 1,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "DummyDan",
+    "r": 63.9,
+    "w": 0,
+    "c": "us",
+    "p": 2,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "PlaceholderPat",
+    "r": 61.0,
+    "w": 1,
+    "c": "se",
+    "p": 3,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "MadeUpMax",
+    "r": 55.5,
+    "w": 0,
+    "c": "ca",
+    "p": 4,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 3,
+    "se": 1
+   },
+   {
+    "n": "TestRunner",
+    "r": 55.1,
+    "w": 1,
+    "c": "de",
+    "p": 5,
+    "t": 1,
+    "i": 5,
+    "e": 1,
+    "si": 5,
+    "se": 1
+   },
+   {
+    "n": "SampleSam",
+    "r": 46.3,
+    "w": 0,
+    "c": "",
+    "p": 6,
+    "t": 1,
+    "i": 3,
+    "e": 2,
+    "si": 3,
+    "se": 2
+   },
+   {
+    "n": "FakeFrank",
+    "r": 42.8,
+    "w": 0,
+    "c": "fr",
+    "p": 7,
+    "t": 1,
+    "i": 4,
+    "e": 1,
+    "si": 4,
+    "se": 1
+   },
+   {
+    "n": "ExampleEve",
+    "r": 37.4,
+    "w": 0,
+    "c": "ie",
+    "p": 8,
+    "t": 1,
+    "i": 3,
+    "e": 5,
+    "si": 3,
+    "se": 5
+   },
+   {
+    "n": "DemoDee",
+    "r": 33.6,
+    "w": 0,
+    "c": "es",
+    "p": 9,
+    "t": 1,
+    "i": 3,
+    "e": 4,
+    "si": 3,
+    "se": 4
+   },
+   {
+    "n": "ProxyPia",
+    "r": 19.6,
+    "w": 0,
+    "c": "",
+    "p": 10,
+    "t": 1,
+    "i": 2,
+    "e": 0,
+    "si": 2,
+    "se": 0
+   },
+   {
+    "n": "GhostGus",
+    "r": 10.9,
+    "w": 0,
+    "c": "mx",
+    "p": 11,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   },
+   {
+    "n": "ZedZero",
+    "r": 4.8,
+    "w": 0,
+    "c": "it",
+    "p": 12,
+    "t": 0,
+    "i": 1,
+    "e": 0,
+    "si": 1,
+    "se": 0
+   }
+  ]
+ ],
+ "eyeMin": 0
 }
