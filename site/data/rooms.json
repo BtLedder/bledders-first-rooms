@@ -151,6 +151,18 @@
           ],
           "coopOnly": [],
           "isNew": false
+        },
+        {
+          "id": "citadel",
+          "name": "Citadel",
+          "desc": "The Double Tap basement under the Warden's Office. Windows with no boards, the shower door and a gate to the stairs. Grenades.",
+          "zones": [
+            "Default",
+            "M14 Side",
+            "Olympia Side"
+          ],
+          "coopOnly": [],
+          "isNew": true
         }
       ]
     },
