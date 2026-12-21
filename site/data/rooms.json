@@ -55,8 +55,7 @@
           "desc": "Inside the Diner. Four windows and the M14.",
           "zones": [
             "Default",
-            "Roof",
-            "Full Room"
+            "Roof"
           ],
           "coopOnly": [],
           "isNew": false
@@ -164,8 +163,7 @@
           "name": "Yellow House",
           "desc": "Downstairs only. The garage, kitchen, living room, and stairs. No controlled spawns and a Remington wallbuy. Remember to shoot down the bike.",
           "zones": [
-            "Default",
-            "Whole House"
+            "Default"
           ],
           "coopOnly": [],
           "isNew": false
@@ -176,8 +174,7 @@
           "desc": "The green house only: three ways in, the kitchen door, the balcony and the hole above the garage. M14 wallbuy and nades.",
           "zones": [
             "Default",
-            "Driveway",
-            "Full Room"
+            "Driveway"
           ],
           "coopOnly": [],
           "isNew": false
