@@ -70,8 +70,9 @@
     document.getElementById('maps').innerHTML = d.maps.map(function (m) {
       var rooms = m.rooms.map(function (r) {
         var zones = r.zones.map(function (z) {
+          var name = (r.labels || {})[z] || z;
           var coop = r.coopOnly.indexOf(z) !== -1;
-          return '<span class="zone' + (z === 'Default' ? ' def' : '') + '">' + esc(z) + (coop ? '<small>co-op</small>' : '') + '</span>';
+          return '<span class="zone' + (name === 'Default' ? ' def' : '') + '">' + esc(name) + (coop ? '<small>co-op</small>' : '') + '</span>';
         }).join('');
         return '<article class="room" id="' + esc(r.id) + '">' +
           '<h3>' + esc(r.name) + (r.isNew ? '<span class="new">NEW</span>' : '') + '</h3>' +

@@ -96,7 +96,7 @@
         {
           "id": "candy",
           "name": "Candy Shop",
-          "desc": "Both downstairs rooms. Two windows, two uncontrolled spawns. M14 wallbuy and claymores.",
+          "desc": "Both downstairs rooms. Three windows and a drop down. M14 wallbuy and claymores.",
           "zones": [
             "Default",
             "Double Side",
@@ -143,13 +143,19 @@
         },
         {
           "id": "cellblock",
-          "name": "Mob - M14 Side",
-          "desc": "The M14 side of the MOTD first room. Two windows and a boardable library door. Starting with one afterlife and Brutus on round 13.",
+          "name": "Mob First Room",
+          "desc": "The whole MOTD first room, both sides, as the game has it. The M14 and the Olympia. Solo: 1 afterlife for the whole game. Co-op: none.",
           "zones": [
-            "Default"
+            "First Room",
+            "Default",
+            "Olympia Side"
           ],
+          "labels": {
+            "First Room": "Default",
+            "Default": "M14 Side"
+          },
           "coopOnly": [],
-          "isNew": false
+          "isNew": true
         },
         {
           "id": "citadel",

@@ -350,11 +350,11 @@ function render(DATA) {
     var rooms = m.rooms.map(function (room) {
       var own = room.rows.filter(function (r) { return r.own; })[0];
       var h = '<div class="room" id="' + esc(room.id) + '">';
-      h += rowHtml('own', esc(room.name) + (own && own.zone === 'Default' ? '<small>Default</small>' : ''),
-        own ? own.cells : null, m.colour, { room: room.name, zone: own ? own.zone : '' , map: m.name });
+      h += rowHtml('own', esc(room.name) + (own && (own.label || own.zone) === 'Default' ? '<small>Default</small>' : ''),
+        own ? own.cells : null, m.colour, { room: room.name, zone: own ? own.label || own.zone : '' , map: m.name });
       room.rows.forEach(function (r) {
         if (!r.own) {
-          h += rowHtml('zone', esc(r.zone), r.cells, m.colour, { room: room.name, zone: r.zone, map: m.name });
+          h += rowHtml('zone', esc(r.label || r.zone), r.cells, m.colour, { room: room.name, zone: r.label || r.zone, map: m.name });
         }
       });
       return h + '</div>';
@@ -375,9 +375,9 @@ function render(DATA) {
     $('recent').innerHTML = DATA.recent.map(function (r) {
       var id = all.length;
       var colour = (DATA.maps.filter(function (m) { return m.name === r.map; })[0] || {}).colour || '#6b7280';
-      all.push({ rec: r, p: r.players, colour: colour, where: { room: r.room, zone: r.zone, map: r.map } });
+      all.push({ rec: r, p: r.players, colour: colour, where: { room: r.room, zone: r.label || r.zone, map: r.map } });
       return '<button type="button" class="rec" data-id="' + id + '" style="--c:' + colour + '">' +
-        '<div class="where">' + esc(whereText(r)) + ' · ' + players(r.players) + '</div>' +
+        '<div class="where">' + esc(whereText({ room: r.room, zone: r.label || r.zone })) + ' · ' + players(r.players) + '</div>' +
         '<div class="round">Round ' + r.round + '</div>' +
         '<div class="who">' + esc(r.names) + '</div>' +
         '<div class="when">' + ago(r.date) + '</div></button>';

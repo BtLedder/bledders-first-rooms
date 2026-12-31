@@ -691,11 +691,23 @@
     },
     {
      "id": "cellblock",
-     "name": "Mob - M14 Side",
+     "name": "Mob First Room",
      "rows": [
       {
-       "zone": "Default",
+       "zone": "First Room",
+       "label": "Default",
        "own": true,
+       "cells": [
+        null,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "zone": "Default",
+       "label": "M14 Side",
+       "own": false,
        "cells": [
         null,
         {

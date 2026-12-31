@@ -82,7 +82,7 @@
       <div class="card"><h3>World records</h3><p>Runs on default settings go to the records sheet at game over. The scoreboard and main menu show who holds each one.</p></div>
       <div class="card"><h3>Splits and PBs</h3><p>Round splits and personal bests for every room, zone and player count, kept between games.</p></div>
       <div class="card"><h3>BFR TV</h3><p>Record films, Theater clips and montages, shared with other players from inside the game.</p></div>
-      <div class="card"><h3>Play with friends</h3><p>Online through Plutonium, or over LAN with the BFR Zombies shortcut.</p></div>
+      <div class="card"><h3>Play with friends</h3><p>Online through Plutonium, or over LAN from BFR Hub.</p></div>
       <div class="card"><h3>Updates itself</h3><p>The main menu tells you when there's a new version and installs it for you.</p></div>
     </div>
   </section>
@@ -92,7 +92,7 @@
     <ol class="steps">
       <li><b>Download the latest zip</b><span>From the <a href="download.html">download page</a>.</span></li>
       <li><b>Run Install.bat</b><span>Close Plutonium first, extract the zip, then double-click Install.bat.</span></li>
-      <li><b>Load the mod</b><span>In Black Ops II Zombies open Mods, load "Bledder's First Rooms", press PLAY and pick a room.</span></li>
+      <li><b>Press Play LAN in BFR Hub</b><span>It's on your desktop. Then press PLAY in the game's menu and pick a room.</span></li>
     </ol>
   </section>
 </main>
@@ -130,7 +130,8 @@
       return (d.maps.filter(function (m) { return m.name === map; })[0] || {}).colour || '#6b7280';
     };
     document.getElementById('recent').innerHTML = d.recent.slice(0, 6).map(function (r) {
-      var where = r.room + (r.zone && r.zone !== 'Default' ? ' · ' + r.zone : '');
+      var zone = r.label || r.zone;
+      var where = r.room + (zone && zone !== 'Default' ? ' · ' + zone : '');
       return '<a class="rec" href="records.html" style="--c:' + colour(r.map) + '">' +
         '<div class="where">' + esc(where) + ' · ' + BFR.players(r.players) + '</div>' +
         '<div class="round">Round ' + r.round + '</div>' +
