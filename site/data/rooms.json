@@ -1,5 +1,5 @@
 {
-  "_note": "Room list for the website. Same order and names as MAPS in BFR_records_apps_script.gs; descriptions from ui/t6/mainlobby.lua. Update this when a room is added.",
+  "_note": "Room list for the website. Same order and names as MAPS in BFR_records_apps_script.gs; descriptions from ui/t6/mainlobby.lua. Update this when a room is added. tiers: as in the root rooms.json.",
   "maps": [
     {
       "name": "Die Rise",
@@ -13,7 +13,10 @@
             "Default"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "hard"
+          }
         },
         {
           "id": "corridor",
@@ -25,7 +28,12 @@
             "Olympia Side"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "normal",
+            "M14 Side": "hard",
+            "Olympia Side": "normal"
+          }
         }
       ]
     },
@@ -41,7 +49,10 @@
             "Default"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "hard"
+          }
         }
       ]
     },
@@ -58,7 +69,11 @@
             "Roof"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "hard",
+            "Roof": "hard"
+          }
         },
         {
           "id": "garage",
@@ -70,7 +85,12 @@
             "Full Room"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "normal",
+            "Alley": "hard",
+            "Full Room": "normal"
+          }
         },
         {
           "id": "warehouse",
@@ -85,7 +105,13 @@
           "coopOnly": [
             "Double Side"
           ],
-          "isNew": true
+          "isNew": true,
+          "tiers": {
+            "Default": "easy",
+            "Double Side": "normal",
+            "M14 Side": "normal",
+            "Olympia Side": "hard"
+          }
         }
       ]
     },
@@ -106,7 +132,13 @@
           "coopOnly": [
             "Double Side"
           ],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "normal",
+            "Double Side": "normal",
+            "M14 Side": "hard",
+            "Olympia Side": "normal"
+          }
         },
         {
           "id": "church",
@@ -121,7 +153,13 @@
           "coopOnly": [
             "Double Side"
           ],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "easy",
+            "Double Side": "easy",
+            "M14 Side": "normal",
+            "Olympia Side": "normal"
+          }
         }
       ]
     },
@@ -139,7 +177,12 @@
             "Olympia Side"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "normal",
+            "M14 Side": "normal",
+            "Olympia Side": "hard"
+          }
         },
         {
           "id": "cellblock",
@@ -155,7 +198,12 @@
             "Default": "M14 Side"
           },
           "coopOnly": [],
-          "isNew": true
+          "isNew": true,
+          "tiers": {
+            "First Room": "normal",
+            "Default": "normal",
+            "Olympia Side": "normal"
+          }
         },
         {
           "id": "citadel",
@@ -167,7 +215,12 @@
             "Olympia Side"
           ],
           "coopOnly": [],
-          "isNew": true
+          "isNew": true,
+          "tiers": {
+            "Default": "normal",
+            "M14 Side": "normal",
+            "Olympia Side": "normal"
+          }
         }
       ]
     },
@@ -183,7 +236,10 @@
             "Default"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "normal"
+          }
         },
         {
           "id": "driveway",
@@ -194,7 +250,11 @@
             "Driveway"
           ],
           "coopOnly": [],
-          "isNew": false
+          "isNew": false,
+          "tiers": {
+            "Default": "hard",
+            "Driveway": "normal"
+          }
         }
       ]
     },
@@ -211,7 +271,11 @@
             "Gen 3"
           ],
           "coopOnly": [],
-          "isNew": true
+          "isNew": true,
+          "tiers": {
+            "Gen 2": "normal",
+            "Gen 3": "normal"
+          }
         }
       ]
     }

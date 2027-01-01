@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bledder's First Rooms</title>
 <meta name="description" content="Bledder's First Rooms (BFR): first-room challenges for Black Ops II Zombies on Plutonium, with world records.">
+<!-- Saved to a phone's home screen, it opens as BFR Hub (site/hub/); in a browser it stays the website. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BFR Hub">
+<link rel="apple-touch-icon" href="hub/icon-180.png">
+<link rel="manifest" href="hub/manifest.webmanifest">
+<script>
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) { location.replace('hub/'); }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -26,6 +34,12 @@
 }
 .maptile b { display: block; font: 600 19px/1.1 Oswald, sans-serif; text-transform: uppercase; }
 .maptile span { font-size: 13px; opacity: .85; }
+.onphone { display: none; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 14px; color: var(--text); text-decoration: none;
+  background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; }
+.onphone img { flex: none; border-radius: 12px; }
+.onphone b { display: block; color: var(--text); font: 600 20px/1.2 Oswald, sans-serif; }
+.onphone span { font-size: 14px; color: var(--muted); }
+@media (max-width: 700px) { .onphone { display: flex; } }
 </style>
 </head>
 <body>
@@ -41,6 +55,7 @@
 </div></header>
 
 <main class="wrap">
+  <a class="onphone" href="hub/"><img src="hub/icon-180.png" alt="" width="56" height="56"><span><b>Open BFR Hub</b>Room of the Week, records, top players and your profile, made for your phone.</span></a>
   <section class="hero">
     <div class="eyebrow">Black Ops II Zombies · Plutonium mod</div>
     <h1>Bledder's First Rooms</h1>

@@ -3343,5 +3343,47 @@
    }
   ]
  ],
- "eyeMin": 0
+ "eyeMin": 0,
+ "weekGoals": {
+  "week": 155,
+  "room": "shaft",
+  "zone": "Default",
+  "goals": [
+   15,
+   17,
+   20
+  ]
+ },
+ "week": {
+  "cur": {
+   "shaft|Default": [
+    [
+     "SamplePlayer",
+     19,
+     4,
+     "2026-12-03T18:00:00Z"
+    ],
+    [
+     "ExampleOne",
+     16,
+     3,
+     "2026-12-03T17:00:00Z"
+    ],
+    [
+     "DemoKing",
+     14,
+     1,
+     "2026-12-03T12:00:00Z"
+    ]
+   ]
+  },
+  "last": {}
+ },
+ "news": [
+  {
+   "title": "A made-up news post",
+   "text": "What Bledder writes on the News tab shows here.",
+   "time": "2026-12-03T15:00:00Z"
+  }
+ ]
 }
