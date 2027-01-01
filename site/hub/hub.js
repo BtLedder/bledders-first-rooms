@@ -58,7 +58,7 @@
   var place = function (c) { return c.many ? c.room + ' - ' + c.label : c.room; };
   var size = function (n) { return n === 1 ? 'Solo' : n + ' players'; };
   var seg = function (what, names, on) {
-    return '<div class="seg">' + names.map(function (n, i) { return '<button type="button" data-' + what + '="' + i + '" aria-pressed="' + (i === on) + '">' + n + '</button>'; }).join('') + '</div>';
+    return '<div class="stay"><div class="seg">' + names.map(function (n, i) { return '<button type="button" data-' + what + '="' + i + '" aria-pressed="' + (i === on) + '">' + n + '</button>'; }).join('') + '</div></div>';
   };
   // A long list in its box, short until asked for.
   var some = function (id, rows) {
