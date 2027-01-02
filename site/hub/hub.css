@@ -37,9 +37,18 @@ small { font-size: 14px; color: var(--muted); }
 .head .sign { flex: none; width: 92px; height: auto; margin: -2px 0 -2px -4px; }
 .head .back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; }
 .back svg { width: 26px; fill: none; stroke: var(--orange); stroke-width: 2.4; }
-.you { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex: 1; text-align: right; line-height: 1.15; }
+.playing { flex: none; line-height: 1.1; }
+.playing small { font-size: 13px; }
+.playing b { display: block; font: 600 24px/1 Head, Impact, sans-serif; }
+.playing b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: #48d25f; vertical-align: 3px; }
+.you { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex: 1; text-align: right; line-height: 1.15; }
 .you b { color: var(--yellow); font-size: 18px; }
-.you .num { font-size: 32px; }
+.you .num { flex: none; font-size: 28px; }
+.you img { flex: none; }
+/* (A long name is cut short, so that it never runs under the icon.) */
+.you span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.you small { white-space: nowrap; }
+@media (max-width: 350px) { .you img { display: none; } }
 
 .box { background: var(--box); border: 1px solid var(--edge); margin-bottom: 14px; }
 .box > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; min-height: 48px; border-bottom: 1px solid var(--thin); }

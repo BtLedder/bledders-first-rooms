@@ -11,6 +11,7 @@
   var TIER = { hard: 'Hard', normal: 'Normal', easy: 'Easy' };
   var SHORT = 5;                 // Rows of a long list before "Show all".
   var FRESH = 120000;            // Coming back to the page after this long reads the records again.
+  var COUNT = 60000;             // How often the open page asks how many are playing.
   var demo = /[?&]demo\b/.test(location.search);
   var $ = function (id) { return document.getElementById(id); };
   var low = function (s) { return String(s || '').trim().toLowerCase(); };
@@ -27,6 +28,7 @@
   var data = null, cells = [], tiers = {}, release = null;
   var readAt = 0, reading = false, failed = false;
   var count = 1, map = '', list = 0, open = {};
+  var playing = 0, playingAt = 0, askedAt = 0;
   var was = '', from = 'players', scrolls = {}, steps = 0;
 
   // ---- Small pieces ----
@@ -151,9 +153,9 @@
   };
   var home = function () {
     var p = player(me);
-    var you = p ? '<a class="you" href="#me"><span><b>' + esc(p.n) + '</b><br><small>#' + p.p + ' of all players</small></span>' + rank(p, 42) + '<span class="num">' + rating(p.r) + '</span></a>'
+    var you = p ? '<a class="you" href="#me"><span><b>' + esc(p.n) + '</b><small>#' + p.p + ' overall</small></span>' + rank(p, 38) + '<span class="num">' + rating(p.r) + '</span></a>'
       : data ? '<button type="button" class="you" data-who><b>' + (me ? esc(me) : 'Pick your name') + '</b></button>' : '';
-    var head = '<div class="head"><img class="sign" src="sign.png" alt="BFR Hub">' + you + '</div>';
+    var head = '<div class="head"><img class="sign" src="sign.png" alt="BFR Hub"><div class="playing" id="playing" hidden><b></b><small>playing now</small></div>' + you + '</div>';
     if (!data) { return head + waiting(); }
     var posts = news().map(function (n) {
       return '<article class="story"><small>' + when(n.time) + '</small><b>' + esc(n.title) + '</b>' + (n.text ? '<p>' + esc(n.text) + '</p>' : '') + '</article>';
@@ -293,6 +295,14 @@
     ['players', 'Players', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-2c0-2 2-4 7-4s7 2 7 4v2M16 4.500a3.5 3.5 0 0 1 0 6.300M19 14.500c2 .6 3 2 3 3.500v2'],
     ['alerts', 'Alerts', 'M5 17V11a7 7 0 0 1 14 0v6l2 1H3zM10 21h4'], ['me', 'Me', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2c0-3 3-4.500 8-4.500s8 1.500 8 4.500v2']];
   var PAGES = { home: home, boards: boards, players: players, alerts: alerts, me: function () { return profile(me, true); } };
+  // How many are in the game with BFR loaded, as on the game's main menu. Nothing when it isn't known, or nobody is.
+  // (Next to the sign, which is there on Home while the records load too: Braeden, 2027-01-01.)
+  var playingLine = function () {
+    var p = $('playing');
+    if (!p) { return; }
+    p.hidden = !playing || Date.now() - playingAt > 4 * COUNT;
+    p.firstChild.textContent = playing;
+  };
   var show = function () {
     var at = location.hash.slice(1), name = '';
     if (at.indexOf('p=') === 0) { try { name = decodeURIComponent(at.slice(2)); } catch (e) { name = at.slice(2); } }
@@ -301,6 +311,7 @@
     if (was) { scrolls[was] = main.scrollTop; }
     if (!name) { from = page; }
     main.innerHTML = name ? profile(name) : PAGES[page]();
+    playingLine();
     // (The same page drawn again, or back to a list from a player: where it was. A tab: from its top.)
     main.scrollTop = was === page || (!name && was.indexOf('p=') === 0) ? scrolls[page] || 0 : 0;
     chips = document.querySelector('.chips');
@@ -370,6 +381,16 @@
     }).catch(function () { failed = true; }).then(function () { reading = false; show(); });
   };
 
+  // (The call the records helper makes, with nobody's name: pid=0 isn't counted, and a space is no name.)
+  var ask = function () {
+    if (document.hidden || Date.now() - askedAt < 10000) { return; }
+    askedAt = Date.now();
+    (demo ? Promise.resolve('BFR|here\nBFR|playing|12') : fetch(BFR.cfg.recordsUrl + '?here=%20&friends=%20&pid=0', { cache: 'no-store' }).then(function (r) { return r.text(); })).then(function (t) {
+      var m = /^BFR\|here[^]*?^BFR\|playing\|(\d+)\s*$/m.exec(t);
+      if (m) { playing = Number(m[1]); playingAt = Date.now(); }
+    }).catch(function () { /* As it was; gone after 4 minutes. */ }).then(playingLine);
+  };
+
   document.addEventListener('click', function (e) {
     if (e.target === $('sheet')) { $('sheet').close(); return; }
     var b = e.target.closest('button');
@@ -395,6 +416,7 @@
   });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && Date.now() - readAt > FRESH) { read(); }
+    if (!document.hidden && Date.now() - playingAt > COUNT) { playingLine(); ask(); }
   });
 
   // The last records at once, then the new ones.
@@ -402,6 +424,8 @@
   if (old && old.data && old.data.maps) { data = old.data; readAt = old.at; index(); }
   show();
   read();
+  ask();
+  setInterval(ask, COUNT);
   getJson('../data/rooms.json').then(function (d) {
     d.maps.forEach(function (m) { m.rooms.forEach(function (r) { tiers[r.id] = r.tiers || {}; }); });
     show();
